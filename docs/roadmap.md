@@ -26,6 +26,7 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 7 Dec 2026 | 1.3 scope: Argue with it refusals and questions, the keyboard in Edit and the list, Share as a card (as mocked). French and Spanish move to 1.4. Built in one chat at Graham's request, test build go given. | Graham's report and approval, 7 December 2026. |
 | 22 Nov 2026 | 1.2 scope: box breathing, a custom put-away haptic, Share Sheet import. French and Spanish follow in 1.3. | Graham's picks after the 1.1 release. |
 | 22 Nov 2026 | Box breathing grows the words 1.8% (the Gentle size); haptics carry the rhythm. | 3% and 5% were judged distracting. |
 | 22 Nov 2026 | New permanent identifiers approved: bundle ID `com.grahamdeno.scales.share`, App Group `group.com.grahamdeno.scales`. | Needed for the Share Sheet extension. |
@@ -36,7 +37,8 @@ Newest first.
 ## Release scope
 
 - **1.2:** approved 22 November 2026. Items, in build order: 1 Box breathing, 2 Put-away haptic, 3 Share Sheet import.
-- **1.3:** French and Spanish (app text and App Store listing). Not yet shaped.
+- **1.3:** approved 7 December 2026: items 4 to 6 below. Test build go given the same day.
+- **1.4:** French and Spanish (app text and App Store listing). Not yet shaped.
 - **Purchases:** no change (Scales Full, `com.grahamdeno.scales.full`, $6.99).
 - **Branch:** reviewed 1.2 PRs collect on `next-1.2` (merge go, no upload); one PR `next-1.2` to `main` makes the
   test build (test build go).
@@ -84,3 +86,24 @@ retyping.
 - Nothing leaves the phone. The App Privacy answers do not change.
 - Out of scope: images, files, sharing out of Scales.
 - Needs an iPhone build and the two approved identifiers (Grok creates them in the Apple Developer portal).
+
+### 4. Argue with it: refusals and questions (bug, approved 7 December 2026)
+
+Now: a harmless question ("Which of my habits would I choose again if I were starting today?") shows "This one isn't for
+arguing with" and the 988 line. Expected: a question gets the case against what it takes for granted; Apple's model
+refusing shows "Couldn't argue with this one just now." with Try again and no 988 line; Scales' own crisis list and the
+model's deliberate SKIP still show the safety note. Test: `tests/e2e/card.e2e.js` part 4, `tests/core.test.js`.
+
+### 5. The keyboard in Edit and the list (bug, approved 7 December 2026)
+
+Now: editing a long thought, the top lines go under the status bar and can't be scrolled back; the list's last rows stay
+behind the keyboard. Expected: Edit stops above the keyboard and a long thought scrolls inside its field; the list gets
+room for its last rows; the Insight line steps aside while searching. Test: `tests/e2e/card.e2e.js` part 3.
+
+### 6. Share as a card (story, approved 7 December 2026)
+
+As a person who wants to pass a thought on, I want to share it as a good-looking Scales card so that I can text or post
+it. Given Edit, when I tap Share, then a card shows in Pistachio, Plum or Stone, Square or Story, with who said it shown or
+hidden, and Share or Save image. Branded with the Fulcrum tile, "Scales" and "One thought at a time" (square adds
+scales.tangomike.app). Notes and arguments never go on it; nothing leaves the phone but the picture shared. Mockup:
+https://claude.ai/artifact/AywdoiAE4snpwWqc16JY6j. Test: `tests/e2e/card.e2e.js` parts 1 and 2.

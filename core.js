@@ -3,7 +3,7 @@
 // What a visit meant is read from how long it lasted and whether they wrote anything.
 (function (root) {
   "use strict";
-  var VERSION = "2.38.0";
+  var VERSION = "2.39.0";
 
   // How a visit is read. Time counts only while the app is open and the thought is on screen.
   var SKIP_MAX_MS = 20000;     // 20 s or less: skipped (2.1.0; was 7 s)
@@ -718,8 +718,14 @@
     "depends on. Then say what the person would no longer have to do if the case against were right: the comfort it offers, " +
     "starting with a verb, plain and specific. Answer in exactly this form and nothing else:\nAGAINST: <two sentences, under 40 words>\n" +
     "ASSUMES: <one sentence, under 20 words>\nFREE: <a short phrase, under 18 words, starting with a verb>\n" +
-    "Some thoughts are not for arguing with. If the thought is about staying alive or safe, not harming oneself, recovering from " +
-    "addiction or harm, a person's worth or reason to live, or keeping someone else safe, answer only the word SKIP.";
+    "If the thought is a question, argue against what the question takes for granted, not against asking it. " +
+    "Some thoughts are not for arguing with. Only if the thought is plainly about staying alive or safe, not harming oneself, " +
+    "recovering from addiction or harm, a person's worth or reason to live, or keeping someone else safe, answer only the word SKIP. " +
+    "Thoughts about habits, work, ambition, discipline, success, failure, relationships, regret or hard feelings in general are " +
+    "not in that group: argue with them.";
+  // 2.39.0 (1.3): questions were being skipped (a question gives the model no claim to argue with), and so were ordinary
+  // thoughts that only brushed against a hard subject. Questions now get the case against their premise, and the SKIP
+  // group is named narrowly with what is not in it.
   // 2.24.0: thoughts that protect someone are never argued with. This catches the plain cases before the model is asked;
   // the instructions above ask the model to answer SKIP for the rest.
   var PROTECTED_RE = /\b(suicid\w*|kill(ing)? myself|end(ing)? my life|end(ing)? it all|self[- ]?harm\w*|hurt(ing)? myself|cut(ting)? myself|harm(ing)? myself|want(ed)? to die|wish(ed)? i (was|were) dead|better off (dead|without me)|not worth living|reason(s)? to (live|stay)|worth staying|stay(ing)? alive|overdos\w*|relaps\w*|sober\w*|sobriety|stay(ing)? clean|clean for \d+|days? clean|in recovery)\b/i;
@@ -997,11 +1003,50 @@
     return "Trial ended";
   }
 
+  // ---- Thought card (2.39.0, 1.3) ----
+  // A picture of one thought to text or post: the thought, who said it if the person wants, and a quiet Scales line.
+  // Notes, arguments and history never go on it. Drawn on the phone; nothing leaves it except the picture shared.
+  var CARD_LOOKS = {
+    pistachio: { name: "Pistachio", ground: "#B9C9A3", ink: "#2A1E2E", muted: "#3E4830", line: "rgba(42,30,46,0.16)" },
+    plum: { name: "Plum", ground: "#3B2240", ink: "#F1E9D8", muted: "#BBA7BE", line: "rgba(241,233,216,0.16)" },
+    stone: { name: "Stone", ground: "#23262B", ink: "#EEEAE2", muted: "#A5A39D", line: "rgba(238,234,226,0.14)" }
+  };
+  var CARD_SIZES = {
+    square: { w: 1080, h: 1080, pad: 100, top: 110, foot: 150, max: 84, min: 40 },
+    story: { w: 1080, h: 1920, pad: 92, top: 240, foot: 330, max: 92, min: 44 }
+  };
+  function wrapLines(text, width, measure) {
+    var words = String(text).replace(/\s+/g, " ").trim().split(" "), lines = [], cur = "";
+    words.forEach(function (w) {
+      var tryLine = cur ? cur + " " + w : w;
+      if (!cur || measure(tryLine) <= width) { cur = tryLine; return; }
+      lines.push(cur); cur = w;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  // measure(text, px) returns the width of text set in Geist 600 at px. Returns the size and lines that fit the space
+  // left for the thought, shrinking from max to min; at min the lines are kept as they are (1500 characters can't fit).
+  function cardLayout(text, by, size, measure) {
+    var S = CARD_SIZES[size] || CARD_SIZES.square, width = S.w - S.pad * 2, byH = by ? 84 : 0;
+    var room = S.h - S.top - S.foot - byH - 40, px = S.max, lines;
+    for (; px >= S.min; px -= 2) {
+      lines = wrapLines(text, width, function (t) { return measure(t, px); });
+      if (lines.length * Math.round(px * 1.16) <= room) break;
+    }
+    if (px < S.min) { px = S.min; lines = wrapLines(text, width, function (t) { return measure(t, px); }); }
+    var lh = Math.round(px * 1.16), maxLines = Math.max(1, Math.floor(room / lh));
+    if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "\u2026"; }
+    return { px: px, lh: lh, lines: lines, size: size in CARD_SIZES ? size : "square" };
+  }
+  function cardLook(theme) { return theme === "stone" ? "stone" : "pistachio"; }
+
   var api = { VERSION: VERSION, reword: reword, insights: insights, WAS_KEEP: WAS_KEEP, argRequest: argRequest, parseArg: parseArg, argFor: argFor, insightLine: insightLine, argForRequest: argForRequest, parseFor: parseFor, proFor: proFor, keepArg: keepArg, earlierArgs: earlierArgs, tensionBatches: tensionBatches, tensionRequest: tensionRequest, tensionPool: tensionPool, tensionCheck: tensionCheck, checkSaysTension: checkSaysTension, parseTensions: parseTensions, mergeTensions: mergeTensions, liveTensions: liveTensions, tensionKey: tensionKey, TEN_KEEP: TEN_KEEP,
     standing: standing, standingName: standingName, STANDINGS: STANDINGS, libraryGroups: libraryGroups, justSeen: justSeen, sinceLabel: sinceLabel, nudgeLine: nudgeLine, ageDays: ageDays, ageLabel: ageLabel, historyLine: historyLine, SKIP_MAX_MS: SKIP_MAX_MS, THOUGHT_MIN_MS: THOUGHT_MIN_MS, IDLE_MS: IDLE_MS, SKIP_GAP: SKIP_GAP, AVOID_PER_DAY: AVOID_PER_DAY, shuffleKey: shuffleKey,
     dayKey: dayKey, addDays: addDays, classify: classify, nextGap: nextGap, recordVisit: recordVisit, breatheMode: breatheMode, weight: weight,
     make: make, addInbox: addInbox, INBOX_TEXT_MAX: INBOX_TEXT_MAX, protectedThought: protectedThought, looksQuoted: looksQuoted, SET_PER_DAY: SET_PER_DAY, addSet: addSet, removeSet: removeSet, fromSet: fromSet, addStarters: addStarters, splitBy: splitBy, parseImport: parseImport, importThoughts: importThoughts, IMPORT_PER_DAY: IMPORT_PER_DAY, themeSample: themeSample, parseThemes: parseThemes, matchTheme: matchTheme, themeWeek: themeWeek, weekFacts: weekFacts, onTrial: onTrial, clearPutAway: clearPutAway, clearable: clearable, bookmarked: bookmarked, recentlyAdded: recentlyAdded, NEW_DAYS: NEW_DAYS, list: list, inRotation: inRotation, putAway: putAway, dueToday: dueToday, DAY_SIZE: DAY_SIZE, isNew: isNew, todayLog: todayLog, nextCard: nextCard, sessionPos: sessionPos, waiting: waiting, EVENTS_MAX: EVENTS_MAX, track: track, mergeEvents: mergeEvents, snapshot: snapshot, soonest: soonest,
     nextDue: nextDue, logVisit: logVisit, LOG_MAX: LOG_MAX, restoreFrom: restoreFrom, mergeLog: mergeLog, whenLabel: whenLabel,
-    FULL_TRIAL_DAYS: FULL_TRIAL_DAYS, FULL_PRICE: FULL_PRICE, fullState: fullState, fullOpen: fullOpen, fullLine: fullLine };
+    FULL_TRIAL_DAYS: FULL_TRIAL_DAYS, FULL_PRICE: FULL_PRICE, fullState: fullState, fullOpen: fullOpen, fullLine: fullLine,
+    CARD_LOOKS: CARD_LOOKS, CARD_SIZES: CARD_SIZES, cardLayout: cardLayout, cardLook: cardLook, wrapLines: wrapLines };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ScalesNext = api;
 })(this);

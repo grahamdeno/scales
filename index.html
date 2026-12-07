@@ -401,6 +401,23 @@ textarea::placeholder { color: var(--plum-faint); }
 .grp #lookSec:not([hidden]) + .srow { border-top: 1px solid var(--line); }
 .grp #themeSec + #lookSec:not([hidden]) { border-top: 1px solid var(--line); }
 .grp #themeSec + #lookSec[hidden] + .srow:not([hidden]) { border-top: 1px solid var(--line); }
+/* 2.39.0 (1.3): Share as a card. */
+.cardbody { padding-top: 6px; }
+.cardprev { margin: 4px var(--pad) 6px; display: flex; justify-content: center; }
+.cardprev img { display: block; max-width: 100%; max-height: 46vh; border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+.cardseg .tdot { box-shadow: inset 0 0 0 1px rgba(241,233,216,.5); }
+.cardseg { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 0 var(--pad); }
+.cardnote { margin: 14px var(--pad) 0; min-height: 1.4em; font-size: calc(14px * var(--ts)); color: var(--plum-muted); }
+.cardfoot { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px var(--pad) calc(var(--bot) + 18px); border-top: 1px solid var(--line); }
+.cardfoot .act { padding-left: 24px; }
+/* 2.39.0 (1.3): the keyboard. The iPhone app says how tall it is (--kb); the page itself never scrolls, so each view
+   makes room: Edit and Write stop above it and a long thought scrolls inside its own field, lists get room to scroll
+   their last rows above it, and the Insight line steps aside while you search. */
+.kb .sheetform { bottom: calc(var(--kb) + 12px); }
+.kb .sheetform textarea.big { max-height: calc(100% - 16px); overflow-y: auto; }
+.kb #libList { padding-bottom: calc(var(--kb) + 24px); }
+.kb #lib header:focus-within #libIns { display: none; }
+.kb .page .body { padding-bottom: calc(var(--kb) + 24px); }
 .lookseg .tdot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
 /* The mark, small and last: the icon in one color, and where your thoughts live. */
 /* 2.13.0: the icon and the line side by side. */
@@ -670,7 +687,7 @@ textarea::placeholder { color: var(--plum-faint); }
     <input class="byline" id="editBy" type="text" maxlength="200" placeholder="Add who said it" autocomplete="off">
     <p class="hist" id="editHist"></p>
     <div class="grew" id="editGrew" hidden></div>
-    <div class="ewords" id="eWords"><button type="button" id="noteBtn">Add a note</button><button type="button" id="argBtn" hidden>Argue with it</button><button type="button" id="editBring" hidden>Bring back</button><button type="button" id="editWhy" hidden>Say why</button></div>
+    <div class="ewords" id="eWords"><button type="button" id="noteBtn">Add a note</button><button type="button" id="argBtn" hidden>Argue with it</button><button type="button" id="editBring" hidden>Bring back</button><button type="button" id="editWhy" hidden>Say why</button><button type="button" id="cardBtn">Share</button></div>
     <label class="sr" for="editNote">A note</label>
     <textarea class="enote" id="editNote" rows="2" maxlength="1500" placeholder="Anything that came up" hidden></textarea>
     <div class="argbox" id="argSafe" hidden>
@@ -789,6 +806,34 @@ textarea::placeholder { color: var(--plum-faint); }
     <label class="sr" for="apNoteText">Your note</label>
     <textarea id="apNoteText" rows="3" maxlength="1500" placeholder="Which would I rather be true, and why?"></textarea>
   </div>
+</section>
+<!-- 2.39.0 (1.3): Share as a card. A picture of the thought to text or post, drawn on the phone. -->
+<section class="page" id="cardPage" aria-label="Share as a card" aria-hidden="true">
+  <button class="pback" type="button" id="cardBack">&#8249; Edit</button>
+  <h1>Share as a card</h1>
+  <div class="body cardbody">
+    <div class="cardprev" id="cardPrev"><img id="cardImg" alt=""></div>
+    <p class="sh">Look</p>
+    <div class="seg lookseg cardseg" id="cardLookSeg" role="radiogroup" aria-label="Card look">
+      <button type="button" role="radio" data-card-look="pistachio" aria-checked="true"><i class="tdot" style="background:#B9C9A3"></i>Pistachio</button>
+      <button type="button" role="radio" data-card-look="plum" aria-checked="false"><i class="tdot" style="background:#3B2240"></i>Plum</button>
+      <button type="button" role="radio" data-card-look="stone" aria-checked="false"><i class="tdot" style="background:#23262B"></i>Stone</button>
+    </div>
+    <p class="sh">Size</p>
+    <div class="seg lookseg cardseg" id="cardSizeSeg" role="radiogroup" aria-label="Card size">
+      <button type="button" role="radio" data-card-size="square" aria-checked="true">Square, for texts and posts</button>
+      <button type="button" role="radio" data-card-size="story" aria-checked="false">Story</button>
+    </div>
+    <div id="cardBySec">
+      <p class="sh">Who said it</p>
+      <div class="seg lookseg cardseg" id="cardBySeg" role="radiogroup" aria-label="Who said it">
+        <button type="button" role="radio" data-card-by="1" aria-checked="true">Show</button>
+        <button type="button" role="radio" data-card-by="0" aria-checked="false">Hide</button>
+      </div>
+    </div>
+    <p class="cardnote" id="cardNote" role="status" aria-live="polite"></p>
+  </div>
+  <div class="cardfoot"><button class="quiet" type="button" id="cardSave">Save image</button><button class="act" type="button" id="cardShare">Share</button></div>
 </section>
 <section class="page" id="whyPage" aria-label="Why it was put away" aria-hidden="true">
   <button class="pback" type="button" id="whyBack">Cancel</button>
@@ -917,8 +962,8 @@ textarea::placeholder { color: var(--plum-faint); }
 <p class="sr" id="tipSay" aria-live="polite"></p>
 <div id="saveFail" role="alert" hidden><p id="saveFailMsg"></p><div class="sfa"><button type="button" id="saveFailGo">Back up now</button><button type="button" id="saveFailOk">Dismiss</button></div></div>
 
-<script src="core.js?v=2.38.0"></script>
-<script src="sets.js?v=2.38.0"></script>
+<script src="core.js?v=2.39.0"></script>
+<script src="sets.js?v=2.39.0"></script>
 <script>
 (function () {
   "use strict";
@@ -1122,6 +1167,8 @@ textarea::placeholder { color: var(--plum-faint); }
   // ---------- modes ----------
   var mode = "meet";
   function grow(ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
+  // 2.39.0 (1.3): with the keyboard up, a long thought is capped at the space above it (CSS) and scrolls in its own field,
+  // which keeps the line being typed in view; the top lines are a short scroll up inside the field.
   function growAll() { Array.prototype.forEach.call(document.querySelectorAll(".sheetform textarea"), grow); }
   document.addEventListener("input", function (e) { if (e.target.matches && e.target.matches(".sheetform textarea")) grow(e.target); });
   window.addEventListener("resize", function () { if (mode === "write" || mode === "edit") growAll(); });
@@ -2373,7 +2420,7 @@ window.scalesSaved = function (r) {
   }
   // The two words: "Add a note" only while there is no note showing; the row hides when neither applies.
   function noteWords() { var n = $("noteBtn"); n.hidden = !$("editNote").hidden && !!$("editNote").value.trim(); n.classList.toggle("on", !$("editNote").hidden); wordsRow(); }
-  function wordsRow() { $("eWords").hidden = $("noteBtn").hidden && $("argBtn").hidden && $("editBring").hidden; }
+  function wordsRow() { $("eWords").hidden = $("noteBtn").hidden && $("argBtn").hidden && $("editBring").hidden && $("cardBtn").hidden; }
   $("noteBtn").onclick = function () {
     var ta = $("editNote");
     if (!ta.hidden && !ta.value.trim()) { ta.hidden = true; noteWords(); return; }
@@ -2404,8 +2451,14 @@ window.scalesSaved = function (r) {
       argBusy = false; showArgBtn();
       var a = res && res.text ? C.parseArg(res.text) : null;
       if (ui.cur !== id) return;
-      if ((a && a.skip) || (res && res.err && /guardrail|unsafe|sensitive/i.test(String(res.err)))) {
-        if (apOpen()) $("argBack").click(); showSafe(); track("ai_safe", { what: "argue", how: a && a.skip ? "skip" : "guardrail" }); return;
+      // 2.39.0 (1.3): only the model's own SKIP (a judgment about safety) shows the safety note, as Scales' own list does.
+      // Apple's model refusing to answer happens to harmless text too, so it reads as a plain miss with Try again.
+      if (a && a.skip) {
+        if (apOpen()) $("argBack").click(); showSafe(); track("ai_safe", { what: "argue", how: "skip" }); return;
+      }
+      if (res && res.err && /guardrail|unsafe|sensitive/i.test(String(res.err))) {
+        apSet("apAgainst", "Couldn't argue with this one just now.", true); $("apRetry").hidden = false;
+        track("ai_fail", { what: "argue", how: "guardrail", err: String(res.err).slice(0, 60) }); return;
       }
       if (!a) { apSet("apAgainst", "Couldn't argue with it just now.", true); $("apRetry").hidden = false; track("ai_fail", { what: "argue", err: res && res.err ? String(res.err).slice(0, 60) : "shape" }); return; }
       a.text = text; a.at = now().toISOString();
@@ -2454,6 +2507,133 @@ window.scalesSaved = function (r) {
   // Write a note, right under the question; it is the thought's own note, kept with Done in Edit like any note.
   $("apWrite").onclick = function () { var ta = $("apNoteText"); ta.hidden = false; grow(ta); ta.focus(); haptic("tick"); };
   $("apNoteText").addEventListener("input", function () { var en = $("editNote"); en.value = this.value; en.hidden = !this.value.trim(); grow(this); });
+
+  // ---- Share as a card (2.39.0, 1.3) ----
+  // The thought (and who said it, if wanted) on one of three grounds, with a quiet Scales line, square or story size.
+  // Drawn here on a canvas from what is in Edit now; the picture leaves the phone only through the share sheet.
+  var card = { look: null, size: "square", by: true, url: null, n: 0 }, cardIcon = null;
+  var CARD_FONT = '"Geist", -apple-system, system-ui, sans-serif';
+  function cardIconImg() {
+    if (cardIcon) return Promise.resolve(cardIcon);
+    return new Promise(function (ok) { var im = new Image(); im.onload = function () { cardIcon = im; ok(im); }; im.onerror = function () { ok(null); }; im.src = "icons/icon-512.png"; });
+  }
+  function cardRound(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function cardTile(g, icon, x, y, s, L) {
+    g.save(); cardRound(g, x, y, s, s, s * 0.26); g.clip();
+    if (icon) g.drawImage(icon, x, y, s, s); else { g.fillStyle = "#B9C9A3"; g.fillRect(x, y, s, s); }
+    g.restore();
+    if (L.ground === "#B9C9A3") { cardRound(g, x, y, s, s, s * 0.26); g.strokeStyle = L.line; g.lineWidth = 2; g.stroke(); }
+  }
+  function cardFit(g, t, w) { if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + "\u2026").width > w) t = t.slice(0, -1); return t + "\u2026"; }
+  function drawCard() {
+    var text = $("editText").value.trim(), by = card.by ? $("editBy").value.trim() : "";
+    var L = C.CARD_LOOKS[card.look] || C.CARD_LOOKS.pistachio, S = C.CARD_SIZES[card.size] || C.CARD_SIZES.square;
+    var fontLoad = document.fonts && document.fonts.load ? document.fonts.load("600 80px Geist").catch(function () {}) : null;
+    return Promise.all([fontLoad, cardIconImg()]).then(function (r) {
+      var icon = r[1], cv = document.createElement("canvas"); cv.width = S.w; cv.height = S.h;
+      var g = cv.getContext("2d"); if (!g) return null;
+      g.fillStyle = L.ground; g.fillRect(0, 0, S.w, S.h);
+      var lay = C.cardLayout(text, by, card.size, function (t, px) { g.font = "600 " + px + "px " + CARD_FONT; return g.measureText(t).width; });
+      var foot = S.h - S.foot, room = foot - S.top - 40, byGap = by ? 84 : 0, block = lay.lines.length * lay.lh + byGap;
+      var y = S.top + Math.max(0, (room - block) / 2);
+      g.textBaseline = "alphabetic"; g.textAlign = "left";
+      g.fillStyle = L.ink; g.font = "600 " + lay.px + "px " + CARD_FONT;
+      lay.lines.forEach(function (ln, i) { g.fillText(ln, S.pad, y + lay.px + i * lay.lh); });
+      if (by) {
+        g.fillStyle = L.muted; g.font = "400 " + (card.size === "story" ? 40 : 36) + "px " + CARD_FONT;
+        g.fillText(cardFit(g, by, S.w - S.pad * 2), S.pad, y + lay.lines.length * lay.lh + 58);
+      }
+      if (card.size === "story") {
+        var cx = S.w / 2, iy = foot + 40;
+        cardTile(g, icon, cx - 48, iy, 96, L);
+        g.textAlign = "center"; g.fillStyle = L.ink; g.font = "600 40px " + CARD_FONT; g.fillText("Scales", cx, iy + 158);
+        g.fillStyle = L.muted; g.font = "400 32px " + CARD_FONT; g.fillText("One thought at a time", cx, iy + 204);
+      } else {
+        g.strokeStyle = L.line; g.lineWidth = 2; g.beginPath(); g.moveTo(S.pad, foot); g.lineTo(S.w - S.pad, foot); g.stroke();
+        var fy = foot + (S.foot - 64) / 2;
+        cardTile(g, icon, S.pad, fy, 64, L);
+        g.textBaseline = "middle"; g.fillStyle = L.ink; g.font = "600 34px " + CARD_FONT; g.fillText("Scales", S.pad + 84, fy + 33);
+        g.textAlign = "right"; g.fillStyle = L.muted; g.font = "400 28px " + CARD_FONT; g.fillText("One thought at a time \u00b7 scales.tangomike.app", S.w - S.pad, fy + 33);
+      }
+      return cv.toDataURL("image/png");
+    });
+  }
+  function cardMarks() {
+    [["cardLookSeg", "data-card-look", card.look], ["cardSizeSeg", "data-card-size", card.size], ["cardBySeg", "data-card-by", card.by ? "1" : "0"]].forEach(function (m) {
+      Array.prototype.forEach.call($(m[0]).querySelectorAll("button"), function (b) { b.setAttribute("aria-checked", String(b.getAttribute(m[1]) === m[2])); });
+    });
+  }
+  function renderCard() {
+    var n = ++card.n; cardMarks(); $("cardShare").disabled = true; $("cardSave").disabled = true;
+    drawCard().then(function (url) {
+      if (n !== card.n) return;
+      card.url = url; $("cardImg").src = url || ""; $("cardImg").alt = "Card: " + $("editText").value.trim();
+      $("cardShare").disabled = !url; $("cardSave").disabled = !url;
+      if (!url) $("cardNote").textContent = "Couldn't draw the card on this phone.";
+    });
+  }
+  function cardPick(seg, attr, set) {
+    Array.prototype.forEach.call($(seg).querySelectorAll("button"), function (b) {
+      b.onclick = function () { set(b.getAttribute(attr)); haptic("tick"); $("cardNote").textContent = ""; renderCard(); };
+    });
+  }
+  cardPick("cardLookSeg", "data-card-look", function (v) { card.look = v; });
+  cardPick("cardSizeSeg", "data-card-size", function (v) { card.size = v; });
+  cardPick("cardBySeg", "data-card-by", function (v) { card.by = v === "1"; });
+  $("cardBtn").onclick = function () {
+    if (!$("editText").value.trim()) return;
+    if (!card.look) card.look = C.cardLook(ui.theme);
+    $("cardBySec").hidden = !$("editBy").value.trim(); $("cardNote").textContent = "";
+    track("tap", { id: "card" }); renderCard(); openPage("cardPage", "card");
+    $("cardPage").querySelector(".body").scrollTop = 0;
+  };
+  $("cardBack").onclick = function () { closePage("cardPage", "edit"); };
+  function cardBlob() { return fetch(card.url).then(function (r) { return r.blob(); }); }
+  function cardDownload(b) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Scales thought.png";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  $("cardShare").onclick = function () {
+    if (!card.url) return; haptic("tick"); track("tap", { id: "card:share", look: card.look, size: card.size, by: card.by ? 1 : 0 });
+    if (NATIVE) { post({ type: "shareImage", png: card.url.split(",")[1] }); return; }
+    cardBlob().then(function (b) {
+      var f = typeof File === "function" ? new File([b], "Scales thought.png", { type: "image/png" }) : null;
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(function () {});
+      cardDownload(b);
+    });
+  };
+  $("cardSave").onclick = function () {
+    if (!card.url) return; haptic("tick"); track("tap", { id: "card:save", look: card.look, size: card.size });
+    if (NATIVE) { post({ type: "saveImage", png: card.url.split(",")[1] }); return; }
+    cardBlob().then(cardDownload);
+  };
+  // The iPhone app answers a Save image: saved to Photos, or why not (most often, Photos access was declined).
+  window.scalesImageSaved = function (r) {
+    $("cardNote").textContent = r && r.ok ? "Saved to Photos." : "Couldn't save to Photos. Check Settings, Scales, Photos, or use Share.";
+    if (r && r.ok) haptic("tick");
+  };
+
+  // ---- The keyboard (2.39.0, 1.3) ----
+  // The iPhone app says how much of the screen the keyboard covers; the browser works it out from the visual viewport.
+  // --kb and .kb let each view make room (CSS above). The page itself never scrolls: if iOS scrolls it to show a field,
+  // it goes straight back, and the field is brought into view inside its own view instead.
+  var kbH = 0;
+  function keepCaret() {
+    var a = document.activeElement;
+    if (!kbH || !a || !/^(TEXTAREA|INPUT)$/.test(a.tagName)) return;
+    setTimeout(function () { try { a.scrollIntoView({ block: "nearest" }); } catch (e) {} if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }, 40);
+  }
+  function setKeyboard(h) {
+    h = Math.max(0, Math.round(+h || 0)); if (h === kbH) return; kbH = h;
+    document.documentElement.style.setProperty("--kb", h + "px"); document.documentElement.classList.toggle("kb", h > 0);
+    if (mode === "write" || mode === "edit") growAll(); keepCaret();
+  }
+  window.scalesKeyboard = setKeyboard;
+  if (!NATIVE && window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { setKeyboard(window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop); });
+  }
+  window.addEventListener("scroll", function () { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); });
+  document.addEventListener("focusin", keepCaret);
   // 2.32.1: the arguments made for earlier wordings, one tap away at the bottom of the page.
   function renderEarly() {
     var t = store[ui.cur], cur = argText(), list = [];

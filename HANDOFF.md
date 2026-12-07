@@ -54,7 +54,20 @@ copied in on first open until 2.34.0; since 2.35.0 it is not read (Graham was it
 - Choosing a model: Opus for feel, data safety and judgment calls; Sonnet for well-specified building, tests and
   shipping; Haiku for mechanical edits.
 
-## 1.2 (2.38.0): in progress (from 22 November 2026)
+## 1.3 (2.39.0): test build (from 7 December 2026)
+
+- Approved by Graham 7 December 2026 and built in one chat at his request (no separate Build chat or independent review).
+- Argue with it: a question is argued against its premise; the SKIP group is named narrowly. Only Scales' own crisis list
+  and the model's SKIP show the 988 note; Apple's model refusing reads "Couldn't argue with this one just now." with Try again.
+- The keyboard: the iPhone app reports its height (`window.scalesKeyboard`) and holds the web view's scroll at the top;
+  `--kb` and `.kb` make Edit and Write stop above it (a long thought scrolls in its own field), give lists room for their
+  last rows, and hide the Insight line while searching. The browser uses the visual viewport.
+- Share as a card: Edit, Share. Pistachio, Plum or Stone; Square (1080) or Story (1080 x 1920); who said it, shown or hidden.
+  Drawn on a canvas in the page (`C.cardLayout`); Share opens the iPhone share sheet, Save image adds it to Photos
+  (`NSPhotoLibraryAddUsageDescription`, add only). Notes and arguments never go on a card.
+- `MARKETING_VERSION` 1.3. Browser test: `tests/e2e/card.e2e.js`.
+
+## 1.2 (2.38.0): test build 69 passed through TestFlight (from 22 November 2026)
 
 - Items and handoffs: `docs/roadmap.md` (on `main`) and `docs/handoffs/1.2.md`. PRs go to `next-1.2`; nothing merges to `main`
   until Graham's go for the single 1.2 test build.

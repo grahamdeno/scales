@@ -1081,3 +1081,55 @@ test("Share Sheet extension: target, identifiers, entitlements and privacy (2.38
   assert.match(wf, /Share extension target built and embedded/);
   assert.ok(!/on:\s*\n\s*push:\s*\n\s*branches: \[[^\]]*share-import/.test(wf), "the workflow's triggers are unchanged");
 });
+
+test("argue: questions argue their premise and SKIP is named narrowly (2.39.0)", () => {
+  const r = N.argRequest("Which of my habits would I choose again if I were starting today?", "");
+  assert.match(r.instructions, /If the thought is a question, argue against what the question takes for granted/);
+  assert.match(r.instructions, /Only if the thought is plainly about staying alive or safe/);
+  assert.match(r.instructions, /habits, work, ambition, discipline, success, failure, relationships, regret or hard feelings in general are not in that group/);
+  assert.equal(N.protectedThought("Which of my habits would I choose again if I were starting today?"), false);
+  assert.equal(N.protectedThought("I want to stay sober"), true);
+  const html = read("index.html");
+  assert.match(html, /if \(a && a\.skip\) \{\s*if \(apOpen\(\)\) \$\("argBack"\)\.click\(\); showSafe\(\);/, "only the model's SKIP shows the safety note");
+  assert.match(html, /guardrail\|unsafe\|sensitive\/i\.test\(String\(res\.err\)\)\) \{\s*apSet\("apAgainst", "Couldn't argue with this one just now\.", true\)/, "a refusal is a plain miss");
+});
+
+test("thought card: layout fits the space, shrinks long thoughts and never runs past the footer (2.39.0)", () => {
+  const m = (t, px) => t.length * px * 0.55;
+  const short = N.cardLayout("Rest is part of the work.", "", "square", m);
+  assert.equal(short.px, N.CARD_SIZES.square.max);
+  const mid = N.cardLayout("People are not disturbed by things, but by the views they take of them.", "Epictetus", "square", m);
+  assert.ok(mid.lines.join(" ") === "People are not disturbed by things, but by the views they take of them.");
+  const S = N.CARD_SIZES.square, room = S.h - S.top - S.foot - 84 - 40;
+  assert.ok(mid.lines.length * mid.lh <= room);
+  const long = N.cardLayout("word ".repeat(400), "", "square", m);
+  assert.equal(long.px, S.min);
+  assert.ok(long.lines.length * long.lh <= S.h - S.top - S.foot - 40 && /\u2026$/.test(long.lines[long.lines.length - 1]), "cut with an ellipsis");
+  assert.equal(N.cardLayout("x", "", "nonsense", m).size, "square");
+  assert.equal(N.cardLook("stone"), "stone"); assert.equal(N.cardLook(null), "pistachio");
+  assert.deepEqual(Object.keys(N.CARD_LOOKS), ["pistachio", "plum", "stone"]);
+  assert.equal(N.CARD_SIZES.story.w, 1080); assert.equal(N.CARD_SIZES.story.h, 1920);
+});
+
+test("thought card: the iPhone app shares and saves the picture, with the Photos reason (2.39.0)", () => {
+  const swift = read("ios/App/WebViewController.swift"), yml = read("ios/project.yml");
+  assert.match(swift, /case "shareImage":\s*if let image = Self\.cardImage\(body\["png"\]\) \{ shareCard\(image\) \}/);
+  assert.match(swift, /UIActivityViewController\(activityItems: \[image\]/);
+  assert.match(swift, /UIImageWriteToSavedPhotosAlbum\(image, self, #selector\(cardSaved/);
+  assert.match(swift, /window\.scalesImageSaved && window\.scalesImageSaved\(\{ ok: \\\(error == nil\) \}\)/);
+  assert.match(yml, /NSPhotoLibraryAddUsageDescription: Scales saves the thought card you made to your photos\./);
+  assert.ok(!/NSPhotoLibraryUsageDescription/.test(yml), "add-only: Scales never reads Photos");
+});
+
+test("keyboard: the app reports its height and keeps its own scroll at the top; the page makes room (2.39.0)", () => {
+  const swift = read("ios/App/WebViewController.swift"), html = read("index.html");
+  assert.match(swift, /keyboardWillChangeFrameNotification/);
+  assert.match(swift, /keyboardWillHideNotification[^\n]*sendKeyboard\(0\)/);
+  assert.match(swift, /window\.scalesKeyboard && window\.scalesKeyboard\(/);
+  assert.match(swift, /web\.scrollView\.observe\(\\\.contentOffset/);
+  assert.match(html, /window\.scalesKeyboard = setKeyboard;/);
+  assert.match(html, /\.kb \.sheetform \{ bottom: calc\(var\(--kb\) \+ 12px\); \}/);
+  assert.match(html, /\.kb \.sheetform textarea\.big \{ max-height: calc\(100% - 16px\); overflow-y: auto; \}/);
+  assert.match(html, /\.kb #libList \{ padding-bottom: calc\(var\(--kb\) \+ 24px\); \}/);
+  assert.match(html, /\.kb #lib header:focus-within #libIns \{ display: none; \}/);
+});
