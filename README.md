@@ -17,7 +17,10 @@ Live at `scales.tangomike.app/app/`, and in the iPhone app (the same page, bundl
   each row is one line in regular weight with its age on the right (Today, 3d, 5w, 4mo), and All is grouped by when
   the thought was added (This week, This month, Earlier), newest first. + New lives here only (it left the reading
   screen in 2.13.0).
-- **2.38.0 (App Store 1.2, in progress):** Breathing words is Off, Gentle or Box breathing (Settings, Look). Gentle is the
+- **2.39.0 (App Store 1.3, test build):** Share as a card (Edit, Share: Pistachio, Plum or Stone, square or story, who said
+  it shown or hidden; Share or Save image). The keyboard no longer hides the top of a long thought in Edit or the last rows
+  of the list. Argue with it argues a question's premise, and only a real safety case shows the 988 note.
+- **2.38.0 (App Store 1.2):** Breathing words is Off, Gentle or Box breathing (Settings, Look). Gentle is the
   old behavior (an earlier "on" becomes Gentle, "off" stays Off). Box breathing: after 20 seconds with a thought and no
   touch, the words grow 1.8% over 4 seconds, hold 4, shrink 4, hold 4, and repeat; the iPhone app adds a soft haptic
   that rises through each in-breath and falls through each out-breath (holds are silent). A touch, another screen or the

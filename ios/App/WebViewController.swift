@@ -22,6 +22,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     // If the page can't start (it should never happen now that it is inside the app), a plain screen says so and
     // offers Try again.
     private var offline: UIView?
+    private var offsetWatch: NSKeyValueObservation?   // 2.39.0: keeps the web view's own scroll at the top
 
     override func loadView() {
         let config = WKWebViewConfiguration()
@@ -64,6 +65,13 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         NotificationCenter.default.addObserver(forName: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.sendA11y() }
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.store.flush() }
         NotificationCenter.default.addObserver(forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.sendTextScale() }
+        // 2.39.0 (1.3): the keyboard. The page is told how much of the screen it covers and makes room itself; the web
+        // view's own scroll position stays at the top, so iOS can't push the page up under the status bar to show a field.
+        NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { [weak self] n in self?.keyboardMoved(n) }
+        NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { [weak self] _ in self?.sendKeyboard(0) }
+        offsetWatch = web.scrollView.observe(\.contentOffset, options: [.new]) { sv, _ in
+            if sv.contentOffset != .zero { DispatchQueue.main.async { sv.contentOffset = .zero } }
+        }
         if store.exists && !legacyCheck { start() }
         // Otherwise the web version's data is brought over first, once the view is in a window (viewDidAppear).
     }
@@ -122,6 +130,39 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let items = Inbox.read()
         guard !items.isEmpty, let data = try? JSONEncoder().encode(items), let json = String(data: data, encoding: .utf8) else { return }
         web.evaluateJavaScript("window.scalesInbox && window.scalesInbox(\(json))", completionHandler: nil)
+    }
+
+    // MARK: The keyboard (2.39.0, 1.3)
+
+    private func keyboardMoved(_ n: Notification) {
+        guard let end = (n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else { return }
+        let inView = view.convert(end, from: nil)
+        sendKeyboard(max(0, view.bounds.maxY - inView.minY))
+    }
+
+    private func sendKeyboard(_ h: CGFloat) {
+        run("window.scalesKeyboard && window.scalesKeyboard(\(Int(h.rounded())))")
+        web.scrollView.contentOffset = .zero
+    }
+
+    // MARK: Share as a card (2.39.0, 1.3)
+    // The page draws the card and sends it as PNG data. Share opens the iPhone's share sheet with the picture; Save image
+    // adds it to Photos (asking first, once). Nothing else is sent anywhere.
+
+    private static func cardImage(_ value: Any?) -> UIImage? {
+        guard let s = value as? String, !s.isEmpty, s.count < 40_000_000, let d = Data(base64Encoded: s) else { return nil }
+        return UIImage(data: d)
+    }
+
+    private func shareCard(_ image: UIImage) {
+        let sheet = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = view
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)
+        present(sheet, animated: true)
+    }
+
+    @objc private func cardSaved(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeMutableRawPointer?) {
+        run("window.scalesImageSaved && window.scalesImageSaved({ ok: \(error == nil) })")
     }
 
     /// Run a script in Scales now, or once it has started.
@@ -186,6 +227,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             Task { let note = await full.buy(); sendFull(note: note) }
         case "fullRestore":
             Task { let note = await full.restore(); sendFull(note: note) }
+        case "shareImage":
+            if let image = Self.cardImage(body["png"]) { shareCard(image) }
+        case "saveImage":
+            if let image = Self.cardImage(body["png"]) {
+                UIImageWriteToSavedPhotosAlbum(image, self, #selector(cardSaved(_:didFinishSavingWithError:contextInfo:)), nil)
+            } else { run("window.scalesImageSaved && window.scalesImageSaved({ ok: false })") }
         case "ai":
             generate(id: body["id"] as? String ?? "", instructions: body["instructions"] as? String ?? "", prompt: body["prompt"] as? String ?? "")
         default:
