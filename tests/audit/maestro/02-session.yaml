@@ -7,9 +7,20 @@ name: Start with five, swipe, put away, undo
 - extendedWaitUntil:
     visible: "What's on your mind?"
     timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     text: ".*start with five.*"
 - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "What's on your mind?"
+    commands:
+      - tapOn:
+          text: ".*start with five.*"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
 - takeScreenshot: 02-first-thought
 - assertVisible: ".*Your thoughts.*"
 - swipe:
