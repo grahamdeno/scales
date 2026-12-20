@@ -189,11 +189,10 @@ textarea::placeholder { color: var(--plum-faint); }
 /* 2.37.0: the card says what tapping it does, in the action color. */
 .startset .go { display: block; margin-top: 8px; color: var(--pist); font-weight: 700; }
 .addfrom { align-self: flex-start; color: var(--pist); font-weight: 600; font-size: calc(15px * var(--ts)); padding: 12px 0; min-height: 44px; flex: none; }
-/* The set offer: on the end screen, or after the first swipe, while there are few thoughts. Never on the first kept card. */
-#setOffer { position: absolute; left: 16px; right: 16px; bottom: calc(var(--strip) + 118px); z-index: 4; background: var(--plum); color: var(--plum-ink);
+/* The set offer lives only on the end-of-day screen, never over a live thought. */
+#setOffer { position: absolute; left: 16px; right: 16px; bottom: calc(var(--strip) + 14px); z-index: 4; background: var(--plum); color: var(--plum-ink);
   border-radius: 18px; padding: 16px 18px 10px; box-shadow: 0 10px 30px rgba(20,10,24,.25); }
-#empty:not([hidden]) ~ #setOffer { bottom: calc(var(--strip) + 14px); }
-#setOffer.lift, #empty:not([hidden]) ~ #setOffer.lift { bottom: calc(var(--strip) + 80px); }
+#setOffer.lift { bottom: calc(var(--strip) + 80px); }
 #setOffer[hidden] { display: none; }
 #setOffer p { margin: 0 0 10px; font-size: calc(15px * var(--ts)); line-height: 1.4; }
 #setOffer .so { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -449,7 +448,15 @@ textarea::placeholder { color: var(--plum-faint); }
 #vEdit .egrab { position: absolute; top: 0; left: 50%; margin-left: -40px; width: 80px; padding: 10px 22px 14px; z-index: 4; }
 #vEdit .egrab i { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--grab); }
 #vEdit .corner { top: 12px; }
-#vEdit .sheetform { top: 72px; }
+#vEdit .sheetform { top: 72px; padding-top: 8px; scroll-padding-top: 18px; scroll-padding-bottom: 16px; }
+#vEdit .sheetform textarea, #vEdit .sheetform input { scroll-margin-top: 18px; scroll-margin-bottom: 12px; }
+#editText { padding-top: 3px; }
+/* With the keyboard up, a short fade keeps ascenders from being sliced at the scroll edge under Cancel. */
+.kb #vEdit .sheetform { padding-top: 14px; }
+.kb #vEdit .sheetform.scrolled {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 100%);
+}
 #editShade { position: absolute; inset: 0; z-index: 6; background: rgba(20,10,24,.26); opacity: 0; pointer-events: none; transition: opacity .32s; }
 #editShade.on { opacity: 1; pointer-events: auto; }
 /* 2.20.0: pull Edit down to keep and close, like an iPhone sheet. The screen follows the finger. */
@@ -1285,10 +1292,9 @@ textarea::placeholder { color: var(--plum-faint); }
       return;
     }
     $("empty").hidden = true; $("carry").hidden = false; $("srActs").hidden = false;
-    if (setOfferWhere && setOfferWhere !== "later") hideOffer();
+    if (setOfferWhere) hideOffer();
     noteCard(); maybePulse();
     restHints();
-    maybeOfferLater();
     var w = $("words");
     w.textContent = shown(t.text); w.className = sizeClass(t.text);
     w.style.transition = "none"; w.style.fontWeight = C.weight(t); void w.offsetWidth; w.style.transition = "";
@@ -1311,7 +1317,7 @@ textarea::placeholder { color: var(--plum-faint); }
     hu.style.opacity = ""; hd.style.opacity = "";
     var tap = $("hintTap");
     if (tap) {
-      var showTap = ONBOARD && !tips().edit && (ui.cardsMet || 0) >= 3 && mode === "meet" && !$("carry").hidden && !setOfferWhere;
+      var showTap = ONBOARD && !tips().edit && (ui.cardsMet || 0) >= 3 && mode === "meet" && !$("carry").hidden;
       tap.hidden = !showTap; tap.classList.toggle("rest", showTap); tap.style.opacity = showTap ? "" : 0;
     }
   }
@@ -1528,28 +1534,20 @@ textarea::placeholder { color: var(--plum-faint); }
     used("swipe"); var h = document.createElement("p"); h.className = "swipehint"; h.textContent = "Swipe right to go back \u2192"; pg.appendChild(h);
     setTimeout(function () { h.remove(); }, 4700);
   }
-  // The set offer: on the end screen, or after the person has swiped at least once, while there are fewer than 10 thoughts.
-  // Never on the first kept thought, and never covering Put away. Two sets not yet added; after two "Not now"s it stops.
+  // The set offer: only on the end-of-day screen, while there are fewer than 10 thoughts.
+  // Never over a live thought, its attribution, Put away, or Undo. Two sets not yet added; after two "Not now"s it stops.
   var setOfferWhere = null, OFFER_ORDER = ["stoics", "questions", "franklin", "know", "jung"];
   function setHas(S, id) { var s = S.sets.filter(function (x) { return x.id === id; })[0]; return s && s.items.some(function (it) { return own(store, "s-" + it.id); }); }
   function offerSets(where) {
     var S = window.ScalesSets;
     if (!ONBOARD || !S || (ui.setNo || 0) >= 2 || ui.setTaken || C.list(store).length >= 10) return;
-    if (where === "first") return;
-    if (where === "later" && mode !== "meet") return;
-    if (where === "later" && !ui.learnedUp && !ui.learnedDown) return;
+    if (where !== "end" || $("empty").hidden) return;
     var pick2 = OFFER_ORDER.filter(function (id) { return !setHas(S, id); }).slice(0, 2); if (!pick2.length) return;
     $("setOfferSets").innerHTML = pick2.map(function (id) { var s = S.sets.filter(function (x) { return x.id === id; })[0]; return '<button type="button" data-offer="' + id + '">+ ' + esc(s.name) + "</button>"; }).join("");
     $("setOffer").hidden = false; setOfferWhere = where; track("offer", { where: where });
     $("setOffer").classList.toggle("lift", $("toast").classList.contains("on"));
-    if (where === "later") { $("hintDown").style.opacity = 0; $("hintTap").hidden = true; }
   }
   function hideOffer() { $("setOffer").hidden = true; $("setOffer").classList.remove("lift"); setOfferWhere = null; }
-  function maybeOfferLater() {
-    if (mode !== "meet" || $("carry").hidden || setOfferWhere) return;
-    if (!ui.learnedUp && !ui.learnedDown) return;
-    offerSets("later");
-  }
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   $("setOfferSets").addEventListener("click", function (e) {
     var b = e.target.closest("[data-offer]"); if (!b) return;
@@ -1745,6 +1743,7 @@ textarea::placeholder { color: var(--plum-faint); }
     setTimeout(function () { $("editDone").click(); v.classList.remove("closing"); v.style.transform = ""; }, 240);
   }
   $("vEdit").addEventListener("touchend", editEnd);
+  editForm().addEventListener("scroll", function () { this.classList.toggle("scrolled", this.scrollTop > 2); }, { passive: true });
   $("editShade").addEventListener("click", function () { if (mode === "edit") { track("tap", { id: "editShade" }); $("editDone").click(); } });
   $("vEdit").addEventListener("touchcancel", function () { if (ePull && ePull.on) editSettle(); ePull = null; });
 
@@ -2713,7 +2712,17 @@ window.scalesSaved = function (r) {
   function keepCaret() {
     var a = document.activeElement;
     if (!kbH || !a || !/^(TEXTAREA|INPUT)$/.test(a.tagName)) return;
-    setTimeout(function () { try { a.scrollIntoView({ block: "nearest" }); } catch (e) {} if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }, 40);
+    setTimeout(function () {
+      try { a.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+      if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+      // Keep a little room above the focused field so the first visible line is never sliced at the form's top edge.
+      var form = a.closest && a.closest(".sheetform");
+      if (form && mode === "edit") {
+        var fr = form.getBoundingClientRect(), ar = a.getBoundingClientRect();
+        if (ar.top < fr.top + 16) form.scrollTop -= (fr.top + 16 - ar.top);
+        form.classList.toggle("scrolled", form.scrollTop > 2);
+      }
+    }, 40);
   }
   function setKeyboard(h) {
     h = Math.max(0, Math.round(+h || 0)); if (h === kbH) return; kbH = h;

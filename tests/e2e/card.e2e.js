@@ -106,6 +106,20 @@ const imgSize = (page) => page.evaluate(() => new Promise((r) => { const im = ne
     ok(k.fieldH <= k.formH && k.fieldScroll > k.fieldH && k.ov === "auto", "keyboard: a long thought fits above it and scrolls inside its field (" + k.fieldH + "/" + k.fieldScroll + ")");
     await page.evaluate(() => { const t = document.querySelector("#editText"); t.scrollTop = 0; });
     ok((await page.evaluate(() => { const t = document.querySelector("#editText"); t.scrollTop = 0; return t.getBoundingClientRect().top; })) > 0, "keyboard: the first line can be brought into view, below the top of the screen");
+    await page.click("#noteBtn"); await page.waitForTimeout(200);
+    const noteKb = await page.evaluate(() => {
+      const form = document.querySelector("#vEdit .sheetform"), thought = document.querySelector("#editText"), note = document.querySelector("#editNote");
+      const fr = form.getBoundingClientRect(), tr = thought.getBoundingClientRect(), nr = note.getBoundingClientRect();
+      return {
+        pad: parseFloat(getComputedStyle(form).paddingTop) || 0,
+        thoughtTop: Math.round(tr.top), formTop: Math.round(fr.top),
+        noteVisible: nr.bottom <= fr.bottom + 1 && nr.top >= fr.top - 1,
+        clip: getComputedStyle(form).webkitMaskImage || getComputedStyle(form).maskImage,
+        scrolled: form.classList.contains("scrolled")
+      };
+    });
+    ok(noteKb.pad >= 12, "keyboard: Edit keeps a top inset while the note is being typed (" + noteKb.pad + ")");
+    ok(!noteKb.scrolled || /linear-gradient/.test(noteKb.clip || ""), "keyboard: Edit fades the top scroll edge so ascenders are not sliced");
     await page.evaluate(() => window.scalesKeyboard(0)); await page.waitForTimeout(150);
     ok(!(await page.evaluate(() => document.documentElement.classList.contains("kb"))), "keyboard: gone when it hides");
     await page.click("#editDone"); await page.waitForTimeout(600);
