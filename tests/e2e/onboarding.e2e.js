@@ -36,32 +36,38 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(await page.isVisible("#startFive") && /lines worth keeping/.test(await page.textContent("#startFive")) && /Stoics, Franklin/.test(await page.textContent("#startFive")), "first screen: the set is a clear second choice that says what it is");
   await page.screenshot({ path: path.join(shots, "onb-1-first.png") });
 
-  // Write one: the set offer follows
-  await page.fill("#writeText", "Patience over speed."); await page.click("#writeKeep"); await wait(3300);
-  ok(await page.isVisible("#setOffer") && (await page.locator("#setOfferSets [data-offer]").count()) === 2, "after the first thought: two sets are offered");
+  // Write one: the first kept thought is left alone; the set offer waits until a swipe
+  await page.fill("#writeText", "Patience over speed.");
+  ok(!(await page.isVisible("#startFive")), "typing hides the starter card so it is never clipped");
+  await page.click("#writeKeep"); await wait(3300);
+  ok(!(await page.isVisible("#setOffer")), "after the first thought: the set offer does not cover Put away");
   await page.screenshot({ path: path.join(shots, "onb-2-offer.png") });
+  await page.$eval("#srNext", (e) => e.click()); await wait(900);
+  ok(await page.isVisible("#setOffer") && (await page.locator("#setOfferSets [data-offer]").count()) === 2, "after the first swipe: two sets are offered");
   await page.click('#setOfferSets [data-offer="stoics"]'); await wait(700);
   const n = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("scales.next.thoughts.v1"))).filter((k) => k.indexOf("s-") === 0).length);
   ok(!(await page.isVisible("#setOffer")) && n >= 10, "taking a set adds its lines and the offer goes (" + n + ")");
   ok(/The Stoics: \d+ lines added/.test(await page.textContent("#toastMsg")), "and says what was added");
 
-  // The tap-to-edit spotlight after the third card
-  for (let i = 0; i < 3; i++) { await page.$eval("#srNext", (e) => e.click()); await wait(900); }
-  await wait(1400);
-  ok(await page.isVisible("#tip") && /Tap a thought to edit/.test(await page.textContent("#tipText")), "after the third card: the thought is spotlighted with tap to edit");
+  // The tap-to-edit hint after the third card: a quiet line, never a scrim
+  for (let i = 0; i < 6; i++) {
+    if (await page.isVisible("#hintTap")) break;
+    if (await page.locator("#srNext").count()) await page.$eval("#srNext", (e) => e.click());
+    await wait(900);
+  }
+  ok(!(await page.isVisible("#tip")), "after the third card: no blocking spotlight");
+  ok(await page.isVisible("#hintTap") && /Tap to edit or add a note/.test(await page.textContent("#hintTap")), "after the third card: a quiet tap-to-edit hint");
   await page.screenshot({ path: path.join(shots, "onb-3-spot-edit.png") });
-  await page.click("#tip"); await wait(300);
-  ok(!(await page.isVisible("#tip")), "a tap anywhere dismisses it");
-  const t1 = await page.evaluate(() => JSON.parse(localStorage.getItem("scales.next.ui.v1")).tips);
-  ok(t1 && t1.edit === 1, "and it is remembered, so it never shows again");
-
-  // One at a time, chained: doing what the last spotlight pointed at (opening Edit) lets the next one show
   await page.$eval("#srEdit", (e) => e.click()); await wait(1100);
-  ok(await page.isVisible("#tip") && /Argue with it/.test(await page.textContent("#tipText")), "opening Edit after the edit hint: Argue with it is spotlighted next");
+  const t1 = await page.evaluate(() => JSON.parse(localStorage.getItem("scales.next.ui.v1")).tips);
+  ok(t1 && t1.edit === 1, "opening Edit remembers the tap hint, so it never shows again");
+  ok(!(await page.isVisible("#tip")), "Edit has no blocking spotlight");
+  ok(await page.isVisible("#argueHint") && /strongest honest case/.test(await page.textContent("#argueHint")), "opening Edit: Argue with it is a quiet inline line");
   await page.screenshot({ path: path.join(shots, "onb-4-spot-argue.png") });
-  await page.click("#tip"); await page.click("#editCancel"); await wait(400);
-  // But never two in a row without the person acting: dismissing Argue without using it holds the next one
-  ok(await page.evaluate(() => JSON.parse(localStorage.getItem("scales.next.ui.v1")).tips.argue === 1), "Argue with it is remembered");
+  await page.click("#noteBtn"); await page.fill("#editNote", "Tried this on Monday.");
+  ok((await page.inputValue("#editNote")) === "Tried this on Monday.", "Add a note still receives the tap");
+  await page.click("#editDone"); await wait(500);
+  ok(/Tried this on Monday/.test(await page.textContent("#note")), "the note is kept after Done");
 
   // Swipe hint the first time a page slides in
   await page.click("#strip"); await wait(800); await page.click("#libGear"); await wait(400);
@@ -73,6 +79,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // Help, Show the tips again
   await page.click("#setHelp"); await wait(500); await page.click("#tipsAgain"); await wait(200);
   ok(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("scales.next.ui.v1")).tips || {}).length === 0), "Show the tips again clears every hint");
+  await page.click("#helpBack"); await wait(400); await page.click("#setBack"); await wait(400); await page.click("#libClose"); await wait(500);
+  await page.$eval("#srEdit", (e) => e.click()); await wait(800);
+  await page.click("#argBtn"); await wait(400);
+  ok(await page.evaluate(() => JSON.parse(localStorage.getItem("scales.next.ui.v1")).tips.argue === 1), "Argue with it is remembered once it is used");
+  await page.click("#argBack"); await wait(300); await page.click("#editCancel"); await wait(400);
   await page.screenshot({ path: path.join(shots, "onb-6-help.png") });
 
   // Hints are off in automated browsers without ?tips=1

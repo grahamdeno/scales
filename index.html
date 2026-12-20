@@ -89,9 +89,15 @@ a { color: inherit; text-decoration: none; }
 /* ---- Meet ---- */
 /* The stage starts below the corner, so a near miss on + New never opens Edit. */
 #stage { position: absolute; left: 0; right: 0; top: calc(var(--top) + 72px); bottom: var(--strip); touch-action: none; }
-#carry { transform-origin: center bottom; position: absolute; left: var(--pad); right: var(--pad); top: 0; bottom: 24px; display: flex; flex-direction: column; justify-content: center; will-change: transform; }
+#carry { transform-origin: center bottom; position: absolute; left: var(--pad); right: var(--pad); top: 0; bottom: 24px; display: flex; flex-direction: column; justify-content: center; will-change: transform; z-index: 1; }
+/* The next thought waits underneath, slightly small, and rises as the current one leaves. */
+#peek { position: absolute; left: var(--pad); right: var(--pad); top: 0; bottom: 24px; display: flex; flex-direction: column; justify-content: center; pointer-events: none; opacity: 0; transform: scale(.96); z-index: 0; }
+#peek[hidden] { display: none; }
+#peek p { white-space: pre-line; margin: 0; font-size: calc(32px * var(--tw)); line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; overflow-wrap: anywhere; text-wrap: pretty; color: var(--ground-ink); }
+#peek p.long { font-size: calc(24px * var(--tw)); line-height: 1.25; }
+#peek p.vlong { font-size: calc(19px * var(--tw)); line-height: 1.35; }
 /* Line breaks you typed show as typed (2.5.0); runs of spaces and tabs read as one space. */
-#words { white-space: pre-line; margin: 0; font-size: calc(32px * var(--tw)); line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; transition: font-weight 1.2s ease; overflow-wrap: anywhere; }
+#words { white-space: pre-line; margin: 0; font-size: calc(32px * var(--tw)); line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; transition: font-weight 1.2s ease; overflow-wrap: anywhere; text-wrap: pretty; }
 #words.long { font-size: calc(24px * var(--tw)); line-height: 1.25; }
 #words.vlong { font-size: calc(19px * var(--tw)); line-height: 1.35; }
 /* Who said it (2.3.0): under the thought, quiet, like the note. */
@@ -102,6 +108,11 @@ a { color: inherit; text-decoration: none; }
 .hint { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font-size: calc(15px * var(--ts)); font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .12s; }
 #hintUp { top: calc(var(--top) + 76px); }
 #hintDown { bottom: calc(var(--strip) + 68px); }
+/* Quiet inline hints, same register as Next / Put away: never a dimming scrim, never a stolen tap. */
+#hintTap { bottom: calc(var(--strip) + 108px); }
+#hintTap[hidden], #argueHint[hidden], #tenHint[hidden] { display: none; }
+.inlinehint { margin: 10px 0 0; font-size: calc(14px * var(--ts)); line-height: 1.4; color: var(--plum-muted); font-weight: 500; }
+#tenHint { margin: 8px var(--pad) 4px; }
 .hint.on { font-weight: 700; }
 /* 2.24.0: until each move has been made once, its word rests faintly where the thought would go. */
 .hint.rest { opacity: .8; font-weight: 500; } /* 2.33.0: .8 reads at 5.7:1 (was .55, 3.1:1) */
@@ -110,7 +121,7 @@ a { color: inherit; text-decoration: none; }
 /* The day's end is a message, not a thought (2.3.1): smaller, lighter, set high, with its choices as rows like Settings,
    so it is never mistaken for a thought to swipe. */
 #empty { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--top) + 150px); bottom: var(--strip); display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; }
-#empty h1 { margin: 0; font-size: calc(22px * var(--ts)); font-weight: 600; letter-spacing: -0.01em; }
+#empty h1 { margin: 0; font-size: calc(22px * var(--ts)); font-weight: 600; letter-spacing: -0.01em; text-wrap: pretty; }
 #empty p { margin: 0; font-size: calc(16px * var(--ts)); color: var(--ground-muted); }
 #emptyActs { display: flex; flex-direction: column; margin-top: 28px; border-bottom: 1px solid var(--ground-line); }
 #emptyActs button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 0; text-align: left;
@@ -178,9 +189,11 @@ textarea::placeholder { color: var(--plum-faint); }
 /* 2.37.0: the card says what tapping it does, in the action color. */
 .startset .go { display: block; margin-top: 8px; color: var(--pist); font-weight: 700; }
 .addfrom { align-self: flex-start; color: var(--pist); font-weight: 600; font-size: calc(15px * var(--ts)); padding: 12px 0; min-height: 44px; flex: none; }
-/* The set offer: on the reading screen after the first thought, and on the end screen while there are few thoughts. */
-#setOffer { position: absolute; left: 16px; right: 16px; bottom: calc(var(--strip) + 14px); z-index: 4; background: var(--plum); color: var(--plum-ink);
+/* The set offer: on the end screen, or after the first swipe, while there are few thoughts. Never on the first kept card. */
+#setOffer { position: absolute; left: 16px; right: 16px; bottom: calc(var(--strip) + 118px); z-index: 4; background: var(--plum); color: var(--plum-ink);
   border-radius: 18px; padding: 16px 18px 10px; box-shadow: 0 10px 30px rgba(20,10,24,.25); }
+#empty:not([hidden]) ~ #setOffer { bottom: calc(var(--strip) + 14px); }
+#setOffer.lift, #empty:not([hidden]) ~ #setOffer.lift { bottom: calc(var(--strip) + 80px); }
 #setOffer[hidden] { display: none; }
 #setOffer p { margin: 0 0 10px; font-size: calc(15px * var(--ts)); line-height: 1.4; }
 #setOffer .so { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -188,12 +201,8 @@ textarea::placeholder { color: var(--plum-faint); }
 #setOffer .so button { font-size: calc(15px * var(--ts)); padding: 9px 0; color: var(--pist); font-weight: 600; }
 #setOffer .so { column-gap: 24px; }
 #setOffer .no { display: block; margin-top: 4px; padding: 12px 0 6px; font-size: calc(14px * var(--ts)); color: var(--plum-muted); }
-/* Hints, once each: a spotlight that dims everything but the one thing, or a quiet line that fades. */
-#tip { position: absolute; inset: 0; z-index: 40; }
-#tip[hidden] { display: none; }
-#tip .hole { position: absolute; border-radius: 16px; box-shadow: 0 0 0 200vmax rgba(18,9,22,.66); pointer-events: none; transition: opacity .2s; }
-#tip .tt { position: absolute; left: var(--pad); right: var(--pad); color: #F1E9D8; font-size: calc(17px * var(--ts)); font-weight: 600; line-height: 1.35; }
-#tip .tt span { display: block; margin-top: 8px; font-size: calc(14px * var(--ts)); font-weight: 400; color: #BBA7BE; }
+/* The old spotlight overlay stays in the page, unused: hints are inline and never take a tap. */
+#tip { display: none !important; }
 #tipsAgain { margin-top: 18px; border-top: 1px solid var(--line); padding-left: 0; padding-right: 0; }
 #tipsAgain .v { font-size: calc(14px * var(--ts)); color: var(--plum-muted); }
 .swipehint { position: absolute; left: 50%; bottom: calc(var(--bot) + 18px); transform: translateX(-50%); white-space: nowrap;
@@ -218,7 +227,7 @@ textarea::placeholder { color: var(--plum-faint); }
 .byfield { flex: none; font: inherit; font-size: calc(17px * var(--ts)); color: var(--plum-ink); background: transparent; border: 0; border-top: 1px solid rgba(241,233,216,.2); border-radius: 0;
   padding: 14px 0 4px; outline: none; width: 100%; caret-color: var(--pist); user-select: text; -webkit-user-select: text; }
 .byfield::placeholder { color: var(--plum-faint); }
-.formfoot { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--bot) + 28px); display: flex; align-items: center; justify-content: space-between; }
+.formfoot { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--bot) + 28px); display: flex; align-items: center; justify-content: space-between; z-index: 2; }
 .quiet { color: var(--plum-muted); font-size: calc(15px * var(--ts)); padding: 12px 0; }
 /* 2.37.0: Choose a file is an action, so it is an action word. */
 #impFileBtn { color: var(--pist); font-weight: 600; }
@@ -272,7 +281,8 @@ textarea::placeholder { color: var(--plum-faint); }
 #lib .seg { gap: 20px; }
 #q { width: 100%; font: inherit; font-size: calc(16px * var(--ts)); color: var(--plum-ink); background: var(--tint); border: 0; border-radius: 12px; padding: 12px 14px; outline: none; caret-color: var(--pist); user-select: text; -webkit-user-select: text; }
 #q::placeholder { color: var(--plum-muted); }
-#libList { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 0 var(--pad) calc(var(--bot) + 32px); }
+#libList { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 0 var(--pad) calc(var(--bot) + 32px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--bot) - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - var(--bot) - 28px), transparent); }
 #libList h3 { margin: 18px 0 2px; font-size: calc(13px * var(--ts)); font-weight: 500; color: var(--plum-muted); }
 .lrow { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
 .lrow .t { font-size: calc(17px * var(--ts)); line-height: 1.3; }
@@ -368,7 +378,8 @@ textarea::placeholder { color: var(--plum-faint); }
 .impfoot { display: flex; justify-content: flex-end; padding: 0 var(--pad); }
 /* Apple Intelligence test (2.6.0) */
 #aiThemes .ex { margin: 0 var(--pad) 8px; padding: 0 0 8px 14px; font-size: calc(14px * var(--ts)); line-height: 1.45; color: var(--plum-muted); border-left: 2px solid rgba(241,233,216,.12); }
-#aiThemes .ex p { margin: 6px 0; }
+#aiThemes .ex p, #aiThemes .ex button { display: block; width: 100%; margin: 6px 0; text-align: left; color: inherit; font: inherit; }
+#aiThemes .ex button { min-height: 44px; color: var(--plum-ink); }
 #aiNote .note { margin: 14px var(--pad) 6px; font-size: calc(18px * var(--ts)); line-height: 1.5; }
 #aiNote .facts { margin: 6px var(--pad) 0; padding: 0 0 0 18px; font-size: calc(14px * var(--ts)); line-height: 1.5; color: var(--plum-muted); }
 #aiNote table { margin: 10px var(--pad) 0; width: calc(100% - 2 * var(--pad)); border-collapse: collapse; font-size: calc(13px * var(--ts)); color: var(--plum-muted); font-variant-numeric: tabular-nums; }
@@ -413,7 +424,8 @@ textarea::placeholder { color: var(--plum-faint); }
 /* 2.39.0 (1.3): the keyboard. The iPhone app says how tall it is (--kb); the page itself never scrolls, so each view
    makes room: Edit and Write stop above it and a long thought scrolls inside its own field, lists get room to scroll
    their last rows above it, and the Insight line steps aside while you search. */
-.kb .sheetform { bottom: calc(var(--kb) + 12px); }
+.kb .sheetform { bottom: calc(var(--kb) + 72px); }
+.kb .formfoot { bottom: calc(var(--kb) + 8px); background: var(--plum); padding-top: 8px; border-top: 1px solid var(--line); }
 .kb .sheetform textarea.big { max-height: calc(100% - 16px); overflow-y: auto; }
 .kb #libList { padding-bottom: calc(var(--kb) + 24px); }
 .kb #lib header:focus-within #libIns { display: none; }
@@ -487,7 +499,7 @@ textarea::placeholder { color: var(--plum-faint); }
 .ir.pair { flex-direction: column; gap: 4px; }
 .ir.pair .was { color: var(--plum-muted); text-decoration: line-through; text-decoration-color: rgba(187,167,190,.5); font-size: calc(14px * var(--ts)); }
 .ir.pair .now { font-size: calc(15px * var(--ts)); }
-#insBody .fill { margin: 26px 0 0; font-size: calc(14px * var(--ts)); line-height: 1.45; color: rgba(187,167,190,.7); }
+#insBody .fill { margin: 26px 0 0; font-size: calc(14px * var(--ts)); line-height: 1.45; color: color-mix(in srgb, var(--plum-muted) 70%, transparent); }
 #insBody .bars { margin-top: 12px; }
 /* 2.17.0 Insights: plain text on plum, no cards. A quiet label, the thought, one line under it. */
 #insBody { padding-top: 4px; }
@@ -535,7 +547,7 @@ textarea::placeholder { color: var(--plum-faint); }
 /* 2.31.0: what the case against would let you off, one question, and the case for on request. */
 .argbox .free { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: rgba(185,201,163,.10); }
 .argbox .free .k { color: var(--pist); } .argbox .free .v { margin: 0; }
-.argbox .ask { margin: 2px 0 10px; font-size: calc(16px * var(--ts)); font-style: italic; line-height: 1.4; }
+.argbox .ask { margin: 2px 0 10px; font-size: calc(16px * var(--ts)); line-height: 1.4; color: var(--plum-muted); }
 .argbox .for { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(241,233,216,.14); }
 .argbox .for .v { margin: 0; }
 /* 2.32.0: the Argue with it page. */
@@ -545,7 +557,7 @@ textarea::placeholder { color: var(--plum-faint); }
 #argPage .argbody button { user-select: none; -webkit-user-select: none; }
 #argPage .aw { margin: 4px 0 18px; font-size: calc(16px * var(--ts)); line-height: 1.35; color: var(--plum-muted); font-weight: 500; }
 #argPage .al { margin: 0 0 6px; font-size: calc(13px * var(--ts)); color: var(--plum-muted); }
-#argPage .ab { margin: 0 0 6px; font-size: calc(18px * var(--ts)); line-height: 1.42; font-weight: 500; }
+#argPage .ab { margin: 0 0 6px; font-size: calc(18px * var(--ts)); line-height: 1.42; font-weight: 500; text-wrap: pretty; }
 #argPage .ab.quiet { color: var(--plum-muted); font-size: calc(16px * var(--ts)); font-weight: 400; }
 #argPage .aa { margin: 6px 0 0; font-size: calc(14px * var(--ts)); line-height: 1.4; color: var(--plum-muted); }
 #argPage .aretry { color: var(--pist); font-weight: 600; font-size: calc(15px * var(--ts)); padding: 6px 0; }
@@ -558,7 +570,7 @@ textarea::placeholder { color: var(--plum-faint); }
 #argPage .aearlylist .ea .w { color: var(--plum-muted); text-decoration: line-through; text-decoration-color: rgba(187,167,190,.45); margin: 0 0 8px; }
 #argPage .aearlylist .ea p { margin: 0 0 6px; } #argPage .aearlylist .ea b { font-weight: 600; color: var(--plum-muted); font-size: calc(12px * var(--ts)); display: block; }
 #argPage .aend { flex: none; border-top: 1px solid var(--line); padding: 14px var(--pad) calc(var(--bot) + 18px); }
-#argPage .ask { margin: 0 0 8px; font-size: calc(16px * var(--ts)); font-style: italic; }
+#argPage .ask { margin: 0 0 8px; font-size: calc(16px * var(--ts)); color: var(--plum-muted); }
 #argPage .lk { display: flex; gap: 24px; } #argPage .lk button { color: var(--pist); font-weight: 600; font-size: calc(15px * var(--ts)); padding: 6px 0; }
 #argPage .lk button.q { color: var(--plum-muted); font-weight: 500; } #argPage .lk button:disabled { color: var(--plum-muted); }
 #argPage textarea { width: 100%; margin-top: 10px; font: inherit; font-size: calc(16px * var(--ts)); color: var(--plum-ink); background: rgba(241,233,216,.07); border: 0; border-radius: 12px;
@@ -574,7 +586,7 @@ textarea::placeholder { color: var(--plum-faint); }
 /* The tension itself, on the reading ground over the current thought. Swipe up or tap to go back. */
 #ten { position: absolute; left: 0; right: 0; top: 0; bottom: var(--strip); background: var(--ground); color: var(--ground-ink); z-index: 4; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pad) 40px; touch-action: none; cursor: pointer; }
 #ten[hidden] { display: none; }
-#ten .w { margin: 0; font-size: calc(26px * var(--ts)); line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+#ten .w { margin: 0; font-size: calc(26px * var(--ts)); line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
 #ten .w.long { font-size: calc(21px * var(--ts)); line-height: 1.28; }
 #ten .by { margin: 9px 0 0; font-size: calc(14px * var(--ts)); font-weight: 500; color: var(--ground-muted); }
 #ten .yet { margin: 30px 0; display: flex; align-items: center; gap: 12px; font-size: calc(14px * var(--ts)); font-weight: 500; color: var(--ground-muted); }
@@ -622,7 +634,7 @@ textarea::placeholder { color: var(--plum-faint); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; }
   /* 2.37.0: Edit, a tension leaving and the strip's stretch are included. */
-  #carry, #lib, body, .page, #vEdit, #vEdit.settle, #vEdit.closing, #ten.go, #strip, #editShade, #toast { transition-duration: 0s !important; }
+  #carry, #peek, #lib, body, .page, #vEdit, #vEdit.settle, #vEdit.closing, #ten.go, #strip, #editShade, #toast { transition-duration: 0s !important; }
 }
 </style>
 </head>
@@ -633,6 +645,7 @@ textarea::placeholder { color: var(--plum-faint); }
   <div id="ten" hidden role="dialog" aria-label="Two of your thoughts that pull against each other"></div>
   <p class="hint" id="hintUp" aria-hidden="true">Next</p>
   <div id="stage">
+    <div id="peek" hidden aria-hidden="true"><p id="peekWords"></p></div>
     <div id="carry">
       <p id="words"></p>
       <p id="by" hidden></p>
@@ -643,6 +656,7 @@ textarea::placeholder { color: var(--plum-faint); }
   <div id="empty" hidden><h1 id="emptyHead">That's all for today.</h1><p id="emptySub"></p>
     <div id="emptyActs"><button type="button" id="earlyBtn">Keep going</button><button type="button" id="earlyWrite">Write one</button><button type="button" id="earlyMarked" hidden>Bookmarked</button><button type="button" id="earlyFull" hidden>Scales Full</button></div></div>
   <p class="hint" id="hintDown" aria-hidden="true">Put away</p>
+  <p class="hint" id="hintTap" hidden>Tap to edit or add a note</p>
   <div class="sr" id="srActs">
     <button type="button" id="srNext">Next thought</button>
     <button type="button" id="srAway">Put away</button>
@@ -688,6 +702,7 @@ textarea::placeholder { color: var(--plum-faint); }
     <p class="hist" id="editHist"></p>
     <div class="grew" id="editGrew" hidden></div>
     <div class="ewords" id="eWords"><button type="button" id="noteBtn">Add a note</button><button type="button" id="argBtn" hidden>Argue with it</button><button type="button" id="editBring" hidden>Bring back</button><button type="button" id="editWhy" hidden>Say why</button><button type="button" id="cardBtn">Share</button></div>
+    <p class="inlinehint" id="argueHint" hidden>Shows the strongest honest case against this thought, made on your iPhone.</p>
     <label class="sr" for="editNote">A note</label>
     <textarea class="enote" id="editNote" rows="2" maxlength="1500" placeholder="Anything that came up" hidden></textarea>
     <div class="argbox" id="argSafe" hidden>
@@ -713,6 +728,7 @@ textarea::placeholder { color: var(--plum-faint); }
     <button type="button" class="daily" id="libIns" hidden><span class="k">Insight</span><span class="s" id="libInsText"></span><span class="v" aria-hidden="true">&#8250;</span></button>
     <div class="seg" id="seg" aria-label="Show"><button type="button" data-view="all">All</button><button type="button" data-view="new">New</button><button type="button" data-view="marked" id="segMarked">Bookmarked</button><button type="button" data-view="away" id="segAway">Put away</button></div>
   </header>
+  <p class="inlinehint" id="tenHint" hidden>Pairs of your own thoughts that pull against each other. Open one to see both.</p>
   <div id="libList"></div>
   <div id="libToast" role="status" aria-live="polite" hidden><span></span><button type="button" id="libToastUndo">Undo</button></div>
 </section>
@@ -853,8 +869,11 @@ textarea::placeholder { color: var(--plum-faint); }
     <p class="snote" id="setSaved"></p>
     <div class="grp">
       <button class="srow" type="button" id="setBackup"><span>Back up now</span><span class="v">Save a file</span></button>
+      <button class="srow" type="button" id="setMarkdown"><span>Copy Markdown</span><span class="v">Copy</span></button>
+      <button class="srow" type="button" id="setMarkdownFile"><span>Export Markdown</span><span class="v">Save a file</span></button>
       <button class="srow" type="button" id="setRestore"><span>Restore from a backup</span><span class="v">Choose a file</span></button>
     </div>
+    <p class="snote" id="markdownMsg" role="status" aria-live="polite"></p>
     <input type="file" id="restoreFile" accept="application/json,.json" hidden>
     <p class="snote" id="restoreMsg" role="status" aria-live="polite"></p>
   </div>
@@ -1054,7 +1073,7 @@ textarea::placeholder { color: var(--plum-faint); }
   }
   function startSession(src) {
     sess = { id: new Date().toISOString(), cards: 0, start: Date.now(), closing: null };
-    if (typeof spotBusy !== "undefined") { spotBusy = false; lastSpot = null; }
+    lastSpot = null;
     track("session", { src: src, hour: new Date().getHours(), dow: new Date().getDay() });
     snapDaily();
   }
@@ -1189,7 +1208,11 @@ textarea::placeholder { color: var(--plum-faint); }
     var cs = getComputedStyle(document.documentElement), v = cs.getPropertyValue(plumTop ? "--plum" : "--ground").trim();
     if (v.indexOf("var(") === 0) v = cs.getPropertyValue("--pist").trim();
     var want = lum(v) < 0.25 ? "light" : "dark";
-    if (want !== lastBar) { lastBar = want; post({ type: "bar", style: want }); }
+    // Keyboard and Home indicator follow the surface the hand is on: plum sheets stay dark even in Light mode.
+    var plumHand = mode === "write" || mode === "edit" || mode === "library" || pageStack.length > 0;
+    var kbWant = plumHand || lum(cs.getPropertyValue("--ground").trim()) < 0.25 ? "dark" : "light";
+    var key = want + ":" + kbWant;
+    if (key !== lastBar) { lastBar = key; post({ type: "bar", style: want, keyboard: kbWant }); }
   }
   if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", function () { lastBar = ""; barStyle(); });
   var editHideT = 0;
@@ -1242,6 +1265,7 @@ textarea::placeholder { color: var(--plum-faint); }
     stripCount();
     if (!C.list(store).length) { openWrite(true); return; }
     $("carry").style.transition = "none"; $("carry").style.transform = ""; $("carry").style.opacity = "";
+    hidePeek();
     $("hintUp").style.opacity = 0; $("hintDown").style.opacity = 0;
     if (!t) {
       $("carry").hidden = true; $("srActs").hidden = true; $("empty").hidden = false;
@@ -1256,13 +1280,15 @@ textarea::placeholder { color: var(--plum-faint); }
       // 2.37.0: near the end of the free days, one quiet row here (it used to open the Scales Full page by itself).
       var fs = fullSt(), fullRow = fs.state === "trial" && fs.daysLeft <= 2 && aiOk;
       $("earlyFull").hidden = !fullRow; if (fullRow) $("earlyFull").textContent = "Scales Full \u00b7 " + (fs.daysLeft === 1 ? "last free day" : fs.daysLeft + " free days left");
+      if ($("hintTap")) { $("hintTap").hidden = true; $("hintTap").style.opacity = 0; }
       offerSets("end");
       return;
     }
     $("empty").hidden = true; $("carry").hidden = false; $("srActs").hidden = false;
-    if (setOfferWhere) hideOffer();
+    if (setOfferWhere && setOfferWhere !== "later") hideOffer();
     noteCard(); maybePulse();
     restHints();
+    maybeOfferLater();
     var w = $("words");
     w.textContent = shown(t.text); w.className = sizeClass(t.text);
     w.style.transition = "none"; w.style.fontWeight = C.weight(t); void w.offsetWidth; w.style.transition = "";
@@ -1283,6 +1309,11 @@ textarea::placeholder { color: var(--plum-faint); }
     var hu = $("hintUp"), hd = $("hintDown");
     hu.classList.toggle("rest", !ui.learnedUp); hd.classList.toggle("rest", !ui.learnedDown);
     hu.style.opacity = ""; hd.style.opacity = "";
+    var tap = $("hintTap");
+    if (tap) {
+      var showTap = ONBOARD && !tips().edit && (ui.cardsMet || 0) >= 3 && mode === "meet" && !$("carry").hidden && !setOfferWhere;
+      tap.hidden = !showTap; tap.classList.toggle("rest", showTap); tap.style.opacity = showTap ? "" : 0;
+    }
   }
   function learned(which) {
     if (which === "up" && !ui.learnedUp) { ui.learnedUp = true; saveUi(); }
@@ -1291,18 +1322,21 @@ textarea::placeholder { color: var(--plum-faint); }
 
   // ---------- the gesture ----------
   // Up past 100 px: next. Down past 160 px: put away (further, so it is never an accident).
+  // A brisk flick of at least 55 px up, or 70 px down, also counts: native iOS follows momentum, not only distance.
   // The thought follows the finger 1:1 for 40 px, then at half speed. Short of a threshold it springs back.
-  var UP = 100, DOWN = 160, drag = null;
+  var UP = 100, DOWN = 160, FLICK_UP = 55, FLICK_DOWN = 70, FLICK_V = 0.45, drag = null;
   function res(v) { var a = Math.abs(v), s = Math.sign(v); return s * (a <= 40 ? a : 40 + (a - 40) * 0.5); }
   var stage = $("stage");
   stage.addEventListener("pointerdown", function (e) {
     if (mode !== "meet" || !store[ui.cur]) return;
     try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-    drag = { y: e.clientY, x: e.clientX, t: Date.now(), dy: 0, crossed: 0 };
+    drag = { y: e.clientY, x: e.clientX, t: Date.now(), dy: 0, crossed: 0, lastY: e.clientY, lastT: Date.now(), vy: 0 };
     $("carry").style.transition = "none";
   });
   stage.addEventListener("pointermove", function (e) {
     if (!drag) return;
+    var nowT = Date.now(), dt = Math.max(1, nowT - drag.lastT);
+    drag.vy = (e.clientY - drag.lastY) / dt; drag.lastY = e.clientY; drag.lastT = nowT;
     var dy = e.clientY - drag.y; drag.dy = dy;
     if (Math.abs(dy) < 6 && Math.abs(e.clientX - drag.x) < 6) return;
     drag.moved = true;
@@ -1322,8 +1356,10 @@ textarea::placeholder { color: var(--plum-faint); }
     var d = drag; drag = null;
     $("strip").style.height = "";
     if (!d.moved && Date.now() - d.t < 350) { openEdit(); return; }
-    if (d.dy <= -UP) return goNext();
-    if (d.dy >= DOWN) return goAway();
+    var flickUp = d.dy <= -FLICK_UP && (d.vy <= -FLICK_V || d.dy / Math.max(1, Date.now() - d.t) <= -FLICK_V);
+    var flickDown = d.dy >= FLICK_DOWN && (d.vy >= FLICK_V || d.dy / Math.max(1, Date.now() - d.t) >= FLICK_V);
+    if (d.dy <= -UP || flickUp) return goNext();
+    if (d.dy >= DOWN || flickDown) return goAway();
     if (d.moved) track("swipe_back", { dy: Math.round(d.dy) });
     $("carry").style.transition = "transform .4s var(--ease-back)";
     $("carry").style.transform = "";
@@ -1333,12 +1369,29 @@ textarea::placeholder { color: var(--plum-faint); }
   stage.addEventListener("pointerup", release);
   stage.addEventListener("pointercancel", release);
 
-  function fly(dir, then) {
+  function hidePeek() {
+    var p = $("peek"); if (!p) return;
+    p.hidden = true; p.style.transition = "none"; p.style.opacity = 0; p.style.transform = "scale(.96)";
+  }
+  function showPeek(notId) {
+    var p = $("peek"), w = $("peekWords"); if (!p || !w) return;
+    var r = C.nextCard(store, lsGet(KEY_LOG, []), now(), notId, more());
+    if (!r.card) { hidePeek(); return; }
+    w.textContent = shown(r.card.text); w.className = sizeClass(r.card.text);
+    p.hidden = false; p.style.transition = "none"; p.style.opacity = 0; p.style.transform = "scale(.96)";
+    void p.offsetWidth;
+    if (reduceMotion()) { p.style.opacity = 1; p.style.transform = "none"; return; }
+    p.style.transition = "transform .28s cubic-bezier(.22,1,.36,1), opacity .28s ease-out";
+    p.style.opacity = 1; p.style.transform = "none";
+  }
+  function fly(dir, then, notId) {
     var c = $("carry");
-    c.style.transition = "transform .3s cubic-bezier(.4,0,1,1), opacity .3s ease-in";
+    showPeek(notId);
+    if (reduceMotion()) { hidePeek(); then(); return; }
+    c.style.transition = "transform .28s cubic-bezier(.22,1,.36,1), opacity .28s ease-out";
     c.style.transform = dir < 0 ? "translateY(-110vh)" : "translateY(60vh) scale(.9)";
     c.style.opacity = 0;
-    setTimeout(then, 300);
+    setTimeout(then, 280);
   }
   // Both moves can be undone for 5 s: the thought comes back as it was, and the visit is not counted.
   var undoPoint = null;
@@ -1351,7 +1404,7 @@ textarea::placeholder { color: var(--plum-faint); }
     dropWaitingToast();
     var snap = snapshot(), id = ui.cur; endVisit("next"); learned("up");
     undoPoint = snap;
-    fly(-1, function () { pick(id); renderMeet(true); toast("Moved on"); });
+    fly(-1, function () { pick(id); renderMeet(true); toast("Moved on"); }, id);
   }
   function goAway() {
     if (!store[ui.cur]) return;
@@ -1364,7 +1417,7 @@ textarea::placeholder { color: var(--plum-faint); }
     undoPoint = snap;
     // 2.37.0: a set line not yet kept no longer gets Delete beside Undo (a mis-tap lost it for good); it can be deleted
     // from Put away instead, where Delete asks twice and can be undone.
-    fly(1, function () { pick(id); renderMeet(true); whyId = trial ? null : id; toast("Put away"); whyId = null; });
+    fly(1, function () { pick(id); renderMeet(true); whyId = trial ? null : id; toast("Put away"); whyId = null; }, id);
   }
   $("srNext").onclick = goNext; $("srAway").onclick = goAway; $("srEdit").onclick = function () { openEdit(); };
 
@@ -1374,9 +1427,10 @@ textarea::placeholder { color: var(--plum-faint); }
     $("toastUndo").hidden = false; $("toast").classList.remove("done");
     $("toastWhy").hidden = !whyId; if (whyId) $("toastWhy").setAttribute("data-id", whyId);
     $("toastMsg").textContent = msg; $("toast").classList.add("on");
+    if (setOfferWhere) $("setOffer").classList.add("lift");
     // 2.31.0: after putting a thought away, Say why and Undo wait until the next move instead of fading after 5 seconds.
     // 2.37.0: with VoiceOver on, every Undo waits until the next move (5 seconds is too short to find it by swiping).
-    clearTimeout(toastT); if (!whyId && !voiceOverOn) toastT = setTimeout(function () { $("toast").classList.remove("on"); undoPoint = null; tenUndo = null; delUndo = null; draftUndo = null; }, 5000);
+    clearTimeout(toastT); if (!whyId && !voiceOverOn) toastT = setTimeout(function () { $("toast").classList.remove("on"); $("setOffer").classList.remove("lift"); undoPoint = null; tenUndo = null; delUndo = null; draftUndo = null; }, 5000);
     tenUndo = null; delUndo = null; draftUndo = null;
   }
   // A clear confirmation that something is gone for good (2.5.0): the message in full strength with a check, held long enough to read.
@@ -1384,7 +1438,8 @@ textarea::placeholder { color: var(--plum-faint); }
     clearTimeout(toastT);
     $("toastMsg").textContent = "\u2713 " + msg; $("toastUndo").hidden = true; $("toastWhy").hidden = true;
     $("toast").classList.add("on", "done");
-    toastT = setTimeout(function () { $("toast").classList.remove("on"); setTimeout(function () { $("toast").classList.remove("done"); $("toastUndo").hidden = false; }, 250); }, ms || 2600);
+    if (setOfferWhere) $("setOffer").classList.add("lift");
+    toastT = setTimeout(function () { $("toast").classList.remove("on"); $("setOffer").classList.remove("lift"); setTimeout(function () { $("toast").classList.remove("done"); $("toastUndo").hidden = false; }, 250); }, ms || 2600);
   }
   $("toastUndo").onclick = function () {
     // 2.37.0: undoing Cancel puts the words back where they were being written.
@@ -1427,41 +1482,40 @@ textarea::placeholder { color: var(--plum-faint); }
   if (!NATIVE && APP_STORE_URL.indexOf("{") < 0) { $("getApp").href = APP_STORE_URL; $("getApp").hidden = false; }
 
   // ---------- Onboarding (2.30.0) ----------
-  // Teach one thing at the moment it's needed, never a tour. Each hint shows once, at most one spotlight a session,
-  // never while typing, and a hint never shows for something already used. VoiceOver hears the hint instead of a spotlight.
+  // Teach one thing at the moment it's needed, never a tour. Each hint shows once, as a quiet inline line, never a
+  // dimming scrim that can swallow Undo or Add a note. VoiceOver hears the same words.
   // Automated browsers (navigator.webdriver) see none of this unless the address has ?tips=1, so other tests aren't covered.
   var ONBOARD = !navigator.webdriver || /[?&]tips=1/.test(location.search);
   var voiceOverOn = false;
   window.scalesA11y = function (o) { voiceOverOn = !!(o && o.voiceOver); };
   function tips() { ui.tips = ui.tips || {}; return ui.tips; }
   function used(key) { var t = tips(); if (!t[key]) { t[key] = 1; saveUi(); } }
-  // 2.30.1: one spotlight at a time, not one per launch (an iPhone app is rarely relaunched, so "per launch" meant days).
-  // The next one may show once the person has done what the last one pointed at, or after a new session (5 minutes away).
-  var spotBusy = false, lastSpot = null;
-  function spotDone(key) { if (lastSpot === key) { spotBusy = false; lastSpot = null; } }
+  var lastSpot = null;
+  function spotDone(key) { if (lastSpot === key) lastSpot = null; hideInlineHints(key); }
+  function hideInlineHints(key) {
+    if (!key || key === "edit") { var tap = $("hintTap"); if (tap) { tap.hidden = true; tap.style.opacity = 0; } }
+    if (!key || key === "argue") { var ah = $("argueHint"); if (ah) ah.hidden = true; }
+    if (!key || key === "ten") { var th = $("tenHint"); if (th) th.hidden = true; }
+  }
+  function sayHint(text) { if ($("tipSay")) $("tipSay").textContent = text; }
   function spot(el, key, text, sub) {
-    if (!ONBOARD || tips()[key] || spotBusy || !el || el.hidden) return false;
+    if (!ONBOARD || tips()[key] || !el || el.hidden) return false;
     var a = document.activeElement; if (a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT")) return false;
-    used(key); spotBusy = true; lastSpot = key; track("tip", { k: key });
-    if (voiceOverOn) { $("tipSay").textContent = text + (sub ? " " + sub : ""); return true; }
-    var r = el.getBoundingClientRect(), box = $("vMeet").getBoundingClientRect(), pad = 10, hole = $("tip").querySelector(".hole");
-    // The thought's spotlight takes in who said it and the note, when they show.
-    if (el.id === "words") ["by", "note"].forEach(function (id) { var x = $(id); if (x && !x.hidden && x.offsetHeight) { var q = x.getBoundingClientRect(); r = { left: Math.min(r.left, q.left), top: r.top, width: Math.max(r.right, q.right) - Math.min(r.left, q.left), height: q.bottom - r.top, right: Math.max(r.right, q.right), bottom: q.bottom }; } });
-    var top = r.top - box.top - pad, h = r.height + pad * 2;
-    hole.style.left = (r.left - box.left - pad) + "px"; hole.style.top = top + "px"; hole.style.width = (r.width + pad * 2) + "px"; hole.style.height = h + "px";
-    $("tipText").innerHTML = esc(text) + (sub ? "<span>" + esc(sub) + "</span>" : "");
-    var below = top + h + 18, tt = $("tipText");
-    tt.style.top = ""; tt.style.bottom = "";
-    if (below < box.height - 160) tt.style.top = below + "px"; else tt.style.bottom = (box.height - top + 18) + "px";
-    $("tip").hidden = false; haptic("tick");
+    lastSpot = key; track("tip", { k: key });
+    sayHint(text + (sub ? " " + sub : ""));
+    if (key === "argue" && $("argueHint")) { $("argueHint").hidden = false; $("argueHint").textContent = sub || text; }
+    if (key === "ten" && $("tenHint")) { $("tenHint").hidden = false; $("tenHint").textContent = sub || text; }
     return true;
   }
-  $("tip").addEventListener("click", function (e) { e.stopPropagation(); $("tip").hidden = true; });
-  // The spotlight on the thought itself, after the third card of the first days: tap to edit or add a note.
+  // After the third card of the first days: a quiet line, tap to edit or add a note. It never covers Undo.
   function noteCard() {
     if (!ONBOARD || tips().edit || mode !== "meet") return;
     ui.cardsMet = (ui.cardsMet || 0) + 1; saveUi();
-    if (ui.cardsMet >= 3) setTimeout(function () { if (mode === "meet" && !$("carry").hidden) spot($("words"), "edit", "Tap a thought to edit it or add a note.", "Tap anywhere to carry on."); }, 1200);
+    if (ui.cardsMet >= 3) {
+      lastSpot = "edit"; track("tip", { k: "edit" });
+      sayHint("Tap a thought to edit it or add a note.");
+      restHints();
+    }
   }
   // A pulse on the strip once there are 10 thoughts, if the list has never been opened.
   function maybePulse() {
@@ -1474,19 +1528,28 @@ textarea::placeholder { color: var(--plum-faint); }
     used("swipe"); var h = document.createElement("p"); h.className = "swipehint"; h.textContent = "Swipe right to go back \u2192"; pg.appendChild(h);
     setTimeout(function () { h.remove(); }, 4700);
   }
-  // The set offer: after the first thought of your own, and on the end screen while there are fewer than 10 thoughts.
-  // Two sets not yet added; after two "Not now"s it stops. The sets are always in Settings.
+  // The set offer: on the end screen, or after the person has swiped at least once, while there are fewer than 10 thoughts.
+  // Never on the first kept thought, and never covering Put away. Two sets not yet added; after two "Not now"s it stops.
   var setOfferWhere = null, OFFER_ORDER = ["stoics", "questions", "franklin", "know", "jung"];
   function setHas(S, id) { var s = S.sets.filter(function (x) { return x.id === id; })[0]; return s && s.items.some(function (it) { return own(store, "s-" + it.id); }); }
   function offerSets(where) {
     var S = window.ScalesSets;
     if (!ONBOARD || !S || (ui.setNo || 0) >= 2 || ui.setTaken || C.list(store).length >= 10) return;
-    if (where === "first" && mode !== "meet") return;
+    if (where === "first") return;
+    if (where === "later" && mode !== "meet") return;
+    if (where === "later" && !ui.learnedUp && !ui.learnedDown) return;
     var pick2 = OFFER_ORDER.filter(function (id) { return !setHas(S, id); }).slice(0, 2); if (!pick2.length) return;
     $("setOfferSets").innerHTML = pick2.map(function (id) { var s = S.sets.filter(function (x) { return x.id === id; })[0]; return '<button type="button" data-offer="' + id + '">+ ' + esc(s.name) + "</button>"; }).join("");
     $("setOffer").hidden = false; setOfferWhere = where; track("offer", { where: where });
+    $("setOffer").classList.toggle("lift", $("toast").classList.contains("on"));
+    if (where === "later") { $("hintDown").style.opacity = 0; $("hintTap").hidden = true; }
   }
-  function hideOffer() { $("setOffer").hidden = true; setOfferWhere = null; }
+  function hideOffer() { $("setOffer").hidden = true; $("setOffer").classList.remove("lift"); setOfferWhere = null; }
+  function maybeOfferLater() {
+    if (mode !== "meet" || $("carry").hidden || setOfferWhere) return;
+    if (!ui.learnedUp && !ui.learnedDown) return;
+    offerSets("later");
+  }
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   $("setOfferSets").addEventListener("click", function (e) {
     var b = e.target.closest("[data-offer]"); if (!b) return;
@@ -1500,7 +1563,7 @@ textarea::placeholder { color: var(--plum-faint); }
   });
   // 2.30.1: Help, Show the tips again: every hint and the set offer can show once more.
   $("tipsAgain").onclick = function () {
-    ui.tips = {}; ui.cardsMet = 0; ui.setNo = 0; ui.setTaken = false; spotBusy = false; lastSpot = null; saveUi();
+    ui.tips = {}; ui.cardsMet = 0; ui.setNo = 0; ui.setTaken = false; lastSpot = null; hideInlineHints(); saveUi();
     $("tipsAgainV").textContent = "They'll show as you go"; haptic("tick"); track("tips_again", {});
   };
   // 2.38.0: Off, Gentle or Box breathing (was a switch). C.breatheMode reads a stored true, false or nothing as before.
@@ -1564,6 +1627,9 @@ textarea::placeholder { color: var(--plum-faint); }
   $("stripNew").onclick = function (e) { e.stopPropagation(); if (mode === "meet") openWrite(false); };
   $("writeText").addEventListener("input", function () {
     setKeep(); if (fewOffer) $("writeAddFrom").hidden = !!this.value.trim();
+    // As soon as there are words, the starter card goes, so it is never sliced off under the keyboard.
+    var first = !C.list(store).length;
+    $("startFive").hidden = !(first && window.ScalesSets && !this.value.trim());
     // Typed with an opening quotation mark: it is probably a quote, so the "Who said it?" line opens (without the keyboard moving).
     if ($("writeBy").hidden && C.looksQuoted(this.value)) showBy(false);
   });
@@ -1590,7 +1656,7 @@ textarea::placeholder { color: var(--plum-faint); }
     setTimeout(function () {
       // The card that showed for a moment after putting the old one away isn't counted as a visit.
       if (fromId) { clockOff(); ui.cur = t.id; ui.ms = 0; ui.worked = false; ui.argued = false; ui.pile = "picked"; saveUi(); }
-      setMode("meet"); renderMeet(true); if (firstOne) setTimeout(function () { offerSets("first"); }, 900);
+      setMode("meet"); renderMeet(true);
     }, 1600);
   };
 
@@ -1610,7 +1676,8 @@ textarea::placeholder { color: var(--plum-faint); }
     $("editBring").hidden = !t.away; $("editWhy").hidden = !t.away; $("editWhy").textContent = t.awayWhy ? "Change why" : "Say why"; wordsRow();
     disarm();
     setMode("edit"); used("edit"); spotDone("edit"); if (setOfferWhere) hideOffer();
-    // 2.30.0: the first time Edit opens where Argue with it is available, it is pointed out once.
+    hideInlineHints("edit");
+    // The first time Edit opens where Argue with it is available, a quiet line under the words, never a scrim.
     setTimeout(function () { if (mode === "edit" && aiOk && !$("argBtn").hidden) spot($("argBtn"), "argue", "Argue with it", "Shows the strongest honest case against this thought, made on your iPhone."); }, 500);
   }
   // The bookmark is set here and applied with Done, like the words; Cancel leaves it as it was.
@@ -1710,7 +1777,7 @@ textarea::placeholder { color: var(--plum-faint); }
     if (!$("ten").hidden) { $("ten").hidden = true; mode = "meet"; }
     clockOff(); $("q").value = ""; renderLib();
     $("lib").classList.add("open"); $("lib").setAttribute("aria-hidden", "false"); $("libShade").classList.add("on");
-    mode = "library"; used("sheet"); if (setOfferWhere === "first") hideOffer(); layers();
+    mode = "library"; used("sheet"); if (setOfferWhere) hideOffer(); layers();
     // 2.30.0: the first time there are tensions, the row is pointed out once.
     setTimeout(function () { var tr = document.querySelector('#libList [data-group="tension"]:not([disabled])'); if (mode === "library" && tr) spot(tr, "ten", "Tensions", "Pairs of your own thoughts that pull against each other. Open one to see both side by side."); }, 500);
   }
@@ -1950,7 +2017,7 @@ textarea::placeholder { color: var(--plum-faint); }
     if (tp) {
       var ab = tp.getAttribute("data-tension").split("|");
       if (tp.hasAttribute("data-newest")) { var tdv = tenData(); tdv.viewed = now().toISOString(); lsSet(KEY_TEN, tdv); }
-      showTension(ab[0], ab[1]); return;
+      used("ten"); spotDone("ten"); showTension(ab[0], ab[1]); return;
     }
     var grp = e.target.closest("[data-group]");
     if (grp) { var k = grp.getAttribute("data-group"); ui.open = Object.assign({}, ui.open); ui.open[k] = !ui.open[k]; saveUi(); haptic("tick"); track("tap", { id: "group:" + k }); renderLib(); return; }
@@ -2208,6 +2275,7 @@ window.scalesSaved = function (r) {
     lastBar = ""; if (typeof barStyle === "function" && typeof pageStack !== "undefined") barStyle();
     Array.prototype.forEach.call(document.querySelectorAll("#themeSeg [data-theme-pick]"), function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-theme-pick") === (ui.theme === "stone" ? "stone" : "pistachio"))); });
     themeColor();
+    post({ type: "theme", value: ui.theme === "stone" ? "stone" : "pistachio" });
   }
   Array.prototype.forEach.call(document.querySelectorAll("#themeSeg [data-theme-pick]"), function (b) {
     b.onclick = function () { ui.theme = b.getAttribute("data-theme-pick") === "stone" ? "stone" : null; saveUi(); haptic("tick"); track("tap", { id: "theme:" + (ui.theme || "pistachio") }); applyTheme(); };
@@ -2360,6 +2428,30 @@ window.scalesSaved = function (r) {
     a.download = "scales-" + C.dayKey(now()) + ".json";
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  function markdownSay(text, ok) {
+    var el = $("markdownMsg"); if (!el) return;
+    el.textContent = text; el.className = "snote" + (ok ? "" : "");
+  }
+  function markdownText() { return C.markdownExport(store); }
+  $("setMarkdown").onclick = function () {
+    var text = markdownText(); haptic("tick"); track("tap", { id: "markdown:copy" });
+    var done = function () { markdownSay("Copied. Paste it into Notes, Obsidian, or any writing app.", true); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { markdownSay("Couldn't copy. Try Export as Markdown.", false); });
+    else {
+      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { markdownSay("Couldn't copy. Try Export as Markdown.", false); }
+      ta.remove();
+    }
+  };
+  $("setMarkdownFile").onclick = function () {
+    var text = markdownText(), name = "scales-" + C.dayKey(now()) + ".md";
+    haptic("tick"); track("tap", { id: "markdown:export" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    markdownSay(NATIVE ? "The Markdown file is ready to save or share." : "Saved " + name + ".", true);
+  };
 
   // Keys on a keyboard: up for next, down to put away, E to edit, N for new.
   document.addEventListener("keydown", function (e) {
@@ -2693,6 +2785,7 @@ window.scalesSaved = function (r) {
     $("tenNo").onclick = function (e) { e.stopPropagation(); dropTension(a, b); };
     $("tenDone").onclick = function (e) { e.stopPropagation(); hideTension(); };
     $("ten").classList.remove("go"); $("ten").hidden = false;
+    used("ten"); spotDone("ten");
     closeLib(); clockOff(); mode = "tension"; haptic("tick"); track("screen", { to: "tension" });
     setTimeout(function () { try { $("tenDone").focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
@@ -2717,6 +2810,14 @@ window.scalesSaved = function (r) {
     $("ten").addEventListener("pointerup", function (e) { if (y0 == null) return; var dy = e.clientY - y0; y0 = null; if (dy < -60 || Math.abs(dy) < 10) hideTension(); });
     document.addEventListener("keydown", function (e) { if (mode === "tension" && (e.key === "ArrowUp" || e.key === "Escape" || e.key === "Enter")) { e.preventDefault(); hideTension(); } });
   })();
+  $("aiThemes").addEventListener("click", function (e) {
+    var o = e.target.closest("[data-open-theme]"); if (!o) return;
+    var id = o.getAttribute("data-open-theme"); if (!store[id]) return;
+    haptic("tick");
+    if (ui.cur && ui.cur !== id) endVisit("list");
+    ui.cur = id; ui.ms = 0; ui.worked = false; ui.argued = false; ui.review = null; ui.pile = "picked"; saveUi();
+    closePage("ai", "library"); closeLib(); renderMeet(true);
+  });
   function renderAI() {
     var d = aiData(), box = $("aiThemes"); box.innerHTML = "";
     $("aiRunLabel").textContent = aiBusy ? "Stop" : d.themes.length ? "Find themes again" : "Find themes and sort my thoughts";
@@ -2730,7 +2831,12 @@ window.scalesSaved = function (r) {
       var a = document.createElement("span"); a.textContent = name; var v = document.createElement("span"); v.className = "v"; v.textContent = items.length;
       b.appendChild(a); b.appendChild(v);
       var ex = document.createElement("div"); ex.className = "ex"; ex.hidden = true;
-      items.slice(0, 8).forEach(function (t) { var q = document.createElement("p"); q.textContent = t.text.length > 140 ? t.text.slice(0, 140) + "\u2026" : t.text; ex.appendChild(q); });
+      items.slice(0, 8).forEach(function (t) {
+        var q = document.createElement("button"); q.type = "button"; q.className = "lrow one";
+        q.setAttribute("data-open-theme", t.id);
+        q.textContent = t.text.length > 140 ? t.text.slice(0, 140) + "\u2026" : t.text;
+        ex.appendChild(q);
+      });
       if (items.length > 8) { var more = document.createElement("p"); more.textContent = "and " + (items.length - 8) + " more"; ex.appendChild(more); }
       b.onclick = function () { ex.hidden = !ex.hidden; };
       box.appendChild(b); box.appendChild(ex);
@@ -2926,6 +3032,7 @@ window.scalesSaved = function (r) {
     // Tell the iPhone app the page is up and save today's copy.
     post({ type: "ready" });
     post({ type: "look", value: LOOKS[ui.look] && ui.look !== "auto" ? ui.look : "" });
+    post({ type: "theme", value: ui.theme === "stone" ? "stone" : "pistachio" });
     post({ type: "aiStatus" });
     post({ type: "full" });
     renderFull("");

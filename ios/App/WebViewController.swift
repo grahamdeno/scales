@@ -33,7 +33,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         config.userContentController = content
         config.setURLSchemeHandler(scheme, forURLScheme: WebScheme.scheme)
 
-        web = WKWebView(frame: .zero, configuration: config)
+        web = ScalesWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = false
@@ -186,6 +186,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             queued.removeAll()
             sendIcon(); sendA11y()
             deliverInbox()
+            publishThemeFromStore()
         case "inboxDone":
             // 2.38.0: the page has added these and saved them. Only now do they leave the inbox, and only these.
             // The store file is written now (flush is synchronous), so iOS stopping the app in the next half second
@@ -215,6 +216,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             // 2.37.0: the page says which status bar the top of the screen needs: light words on plum, dark on pistachio.
             let want: UIStatusBarStyle = (body["style"] as? String) == "light" ? .lightContent : .darkContent
             if want != barStyle { barStyle = want; setNeedsStatusBarAppearanceUpdate() }
+            // Keyboard and Home indicator follow the surface under the hand: dark on plum sheets, even in Light mode.
+            applyKeyboardLook((body["keyboard"] as? String) == "dark")
+        case "theme":
+            // The Share Sheet reads the chosen colors from the App Group.
+            saveTheme(body["value"] as? String ?? "")
         case "save":
             save(json: body["json"] as? String ?? "", day: body["day"] as? String ?? "")
         case "backup":
@@ -330,6 +336,26 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         overrideUserInterfaceStyle = style
         view.window?.overrideUserInterfaceStyle = style
         setNeedsStatusBarAppearanceUpdate()
+    }
+
+    /// Dark keyboard and Home indicator whenever a plum sheet is up, so Light mode never raises a white keyboard over plum.
+    private func applyKeyboardLook(_ dark: Bool) {
+        web.overrideUserInterfaceStyle = dark ? .dark : .unspecified
+    }
+
+    private static let themeKey = "scales.theme"
+    private func saveTheme(_ value: String) {
+        let theme = value == "stone" ? "stone" : "pistachio"
+        UserDefaults(suiteName: Inbox.group)?.set(theme, forKey: Self.themeKey)
+    }
+
+    /// On launch, copy the page's saved Colors into the App Group so Share Sheet matches before the page posts again.
+    private func publishThemeFromStore() {
+        guard let raw = store.data["scales.next.ui.v1"],
+              let obj = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any] else {
+            saveTheme("pistachio"); return
+        }
+        saveTheme((obj["theme"] as? String) ?? "pistachio")
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -557,6 +583,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         store.flush()
         start()
     }
+}
+
+/// WKWebView subclass that drops WebKit's ^ v ✓ form bar, so Write and Edit feel like a native text view.
+private final class ScalesWebView: WKWebView {
+    override var inputAccessoryView: UIView? { nil }
 }
 
 /// Keeps the message handler from holding the controller forever.

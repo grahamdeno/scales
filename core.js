@@ -1041,12 +1041,40 @@
   }
   function cardLook(theme) { return theme === "stone" ? "stone" : "pistachio"; }
 
+  // Human-readable Markdown of every thought: the words, who said it, the note, linked thoughts, and the kept argument.
+  // JSON backups stay the restore format; this is for Notes, Obsidian, or any writing app.
+  function markdownExport(store) {
+    var thoughts = list(store || {}).slice().sort(function (a, b) {
+      return (a.created || "") < (b.created || "") ? -1 : (a.created || "") > (b.created || "") ? 1 : 0;
+    });
+    var lines = ["# Scales", ""];
+    thoughts.forEach(function (t) {
+      if (!t || !t.text) return;
+      lines.push("## " + String(t.text).split("\n")[0].slice(0, 80));
+      lines.push("");
+      lines.push(String(t.text));
+      if (t.by) lines.push("", "*" + String(t.by) + "*");
+      if (t.note) lines.push("", String(t.note));
+      if (t.grewFrom && store[t.grewFrom] && store[t.grewFrom].text) lines.push("", "Grew from: " + String(store[t.grewFrom].text).split("\n")[0]);
+      if (t.ledTo && store[t.ledTo] && store[t.ledTo].text) lines.push("", "Led to: " + String(store[t.ledTo].text).split("\n")[0]);
+      var arg = argFor(t), pro = proFor(t);
+      if (arg) {
+        lines.push("", "Against it: " + arg.against);
+        if (arg.assumes) lines.push("Assumes: " + arg.assumes);
+        if (pro) lines.push("For it: " + pro.pro);
+      }
+      if (t.away) lines.push("", "_Put away_");
+      lines.push("");
+    });
+    return lines.join("\n").replace(/\n+$/, "\n");
+  }
+
   var api = { VERSION: VERSION, reword: reword, insights: insights, WAS_KEEP: WAS_KEEP, argRequest: argRequest, parseArg: parseArg, argFor: argFor, insightLine: insightLine, argForRequest: argForRequest, parseFor: parseFor, proFor: proFor, keepArg: keepArg, earlierArgs: earlierArgs, tensionBatches: tensionBatches, tensionRequest: tensionRequest, tensionPool: tensionPool, tensionCheck: tensionCheck, checkSaysTension: checkSaysTension, parseTensions: parseTensions, mergeTensions: mergeTensions, liveTensions: liveTensions, tensionKey: tensionKey, TEN_KEEP: TEN_KEEP,
     standing: standing, standingName: standingName, STANDINGS: STANDINGS, libraryGroups: libraryGroups, justSeen: justSeen, sinceLabel: sinceLabel, nudgeLine: nudgeLine, ageDays: ageDays, ageLabel: ageLabel, historyLine: historyLine, SKIP_MAX_MS: SKIP_MAX_MS, THOUGHT_MIN_MS: THOUGHT_MIN_MS, IDLE_MS: IDLE_MS, SKIP_GAP: SKIP_GAP, AVOID_PER_DAY: AVOID_PER_DAY, shuffleKey: shuffleKey,
     dayKey: dayKey, addDays: addDays, classify: classify, nextGap: nextGap, recordVisit: recordVisit, breatheMode: breatheMode, weight: weight,
     make: make, addInbox: addInbox, INBOX_TEXT_MAX: INBOX_TEXT_MAX, protectedThought: protectedThought, looksQuoted: looksQuoted, SET_PER_DAY: SET_PER_DAY, addSet: addSet, removeSet: removeSet, fromSet: fromSet, addStarters: addStarters, splitBy: splitBy, parseImport: parseImport, importThoughts: importThoughts, IMPORT_PER_DAY: IMPORT_PER_DAY, themeSample: themeSample, parseThemes: parseThemes, matchTheme: matchTheme, themeWeek: themeWeek, weekFacts: weekFacts, onTrial: onTrial, clearPutAway: clearPutAway, clearable: clearable, bookmarked: bookmarked, recentlyAdded: recentlyAdded, NEW_DAYS: NEW_DAYS, list: list, inRotation: inRotation, putAway: putAway, dueToday: dueToday, DAY_SIZE: DAY_SIZE, isNew: isNew, todayLog: todayLog, nextCard: nextCard, sessionPos: sessionPos, waiting: waiting, EVENTS_MAX: EVENTS_MAX, track: track, mergeEvents: mergeEvents, snapshot: snapshot, soonest: soonest,
     nextDue: nextDue, logVisit: logVisit, LOG_MAX: LOG_MAX, restoreFrom: restoreFrom, mergeLog: mergeLog, whenLabel: whenLabel,
     FULL_TRIAL_DAYS: FULL_TRIAL_DAYS, FULL_PRICE: FULL_PRICE, fullState: fullState, fullOpen: fullOpen, fullLine: fullLine,
-    CARD_LOOKS: CARD_LOOKS, CARD_SIZES: CARD_SIZES, cardLayout: cardLayout, cardLook: cardLook, wrapLines: wrapLines };
+    CARD_LOOKS: CARD_LOOKS, CARD_SIZES: CARD_SIZES, cardLayout: cardLayout, cardLook: cardLook, wrapLines: wrapLines, markdownExport: markdownExport };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ScalesNext = api;
 })(this);

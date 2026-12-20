@@ -1128,8 +1128,44 @@ test("keyboard: the app reports its height and keeps its own scroll at the top; 
   assert.match(swift, /window\.scalesKeyboard && window\.scalesKeyboard\(/);
   assert.match(swift, /web\.scrollView\.observe\(\\\.contentOffset/);
   assert.match(html, /window\.scalesKeyboard = setKeyboard;/);
-  assert.match(html, /\.kb \.sheetform \{ bottom: calc\(var\(--kb\) \+ 12px\); \}/);
+  assert.match(html, /\.kb \.sheetform \{ bottom: calc\(var\(--kb\) \+ 72px\); \}/);
+  assert.match(html, /\.kb \.formfoot \{ bottom: calc\(var\(--kb\) \+ 8px\);/);
   assert.match(html, /\.kb \.sheetform textarea\.big \{ max-height: calc\(100% - 16px\); overflow-y: auto; \}/);
   assert.match(html, /\.kb #libList \{ padding-bottom: calc\(var\(--kb\) \+ 24px\); \}/);
   assert.match(html, /\.kb #lib header:focus-within #libIns \{ display: none; \}/);
+});
+
+test("markdown export: thought, attribution, note, links and kept argument, human-readable", () => {
+  const store = {
+    a: { id: "a", text: "Rest is part of the work.", by: "", note: "Tried this on Monday.", created: "2026-01-01T00:00:00.000Z", grewFrom: "b", arg: { text: "Rest is part of the work.", against: "Rest can become avoidance.", assumes: "Rest is always earned.", at: "2026-01-02T00:00:00.000Z" }, pro: { text: "Rest is part of the work.", pro: "Without rest the work frays.", at: "2026-01-02T00:00:00.000Z" } },
+    b: { id: "b", text: "Do the hardest thing first.", by: "A teacher", note: "", created: "2026-01-03T00:00:00.000Z", ledTo: "a", away: "2026-01-04T00:00:00.000Z" }
+  };
+  const md = N.markdownExport(store);
+  assert.match(md, /^# Scales\n/);
+  assert.match(md, /Rest is part of the work\./);
+  assert.match(md, /Tried this on Monday\./);
+  assert.match(md, /\*A teacher\*/);
+  assert.match(md, /Grew from: Do the hardest thing first\./);
+  assert.match(md, /Led to: Rest is part of the work\./);
+  assert.match(md, /Against it: Rest can become avoidance\./);
+  assert.match(md, /For it: Without rest the work frays\./);
+  assert.match(md, /_Put away_/);
+  const html = read("index.html");
+  assert.match(html, /id="setMarkdown"/); assert.match(html, /Copy Markdown/); assert.match(html, /Export Markdown/);
+  assert.match(html, /data-open-theme/);
+  assert.doesNotMatch(html, /font-style:\s*italic/);
+  assert.match(html, /text-wrap:\s*pretty/);
+  assert.match(html, /color-mix\(in srgb, var\(--plum-muted\) 70%, transparent\)/);
+});
+
+test("iPhone keyboard and Share Sheet follow plum sheets, hide the form bar, and keep the chosen theme", () => {
+  const swift = read("ios/App/WebViewController.swift"), share = read("ios/Share/ShareViewController.swift"), yml = read("ios/project.yml");
+  assert.match(swift, /class ScalesWebView: WKWebView/);
+  assert.match(swift, /override var inputAccessoryView: UIView\? \{ nil \}/);
+  assert.match(swift, /applyKeyboardLook/);
+  assert.match(swift, /UserDefaults\(suiteName: Inbox\.group\)/);
+  assert.match(share, /scales\.theme/);
+  assert.match(share, /Geist-Regular/);
+  assert.match(yml, /UIAppFonts: \[geist-latin\.ttf\]/);
+  assert.ok(fs.existsSync(path.join(root, "ios/Share/geist-latin.ttf")), "Geist is bundled for the Share Sheet");
 });

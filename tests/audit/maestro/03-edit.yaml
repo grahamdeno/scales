@@ -23,4 +23,5 @@ name: Edit, note, bookmark
 - tapOn: "Done"
 - waitForAnimationToEnd
 - assertVisible: ".*Your thoughts.*"
+- assertVisible: ".*Tried this on Monday.*"
 - takeScreenshot: 03-back

@@ -10,7 +10,7 @@ name: Library, search, settings, help
 - tapOn:
     text: ".*start with five.*"
 - waitForAnimationToEnd
-- tapOn: "Your thoughts. Open the list."
+- tapOn: "Your thoughts.*Open the list."
 - waitForAnimationToEnd
 - assertVisible: "Search your thoughts"
 - takeScreenshot: 04-library
