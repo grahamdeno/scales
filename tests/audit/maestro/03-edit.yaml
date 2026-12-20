@@ -7,9 +7,20 @@ name: Edit, note, bookmark
 - extendedWaitUntil:
     visible: "What's on your mind?"
     timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     text: ".*start with five.*"
 - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "What's on your mind?"
+    commands:
+      - tapOn:
+          text: ".*start with five.*"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
 - tapOn:
     point: 50%, 42%
 - extendedWaitUntil:
@@ -23,4 +34,5 @@ name: Edit, note, bookmark
 - tapOn: "Done"
 - waitForAnimationToEnd
 - assertVisible: ".*Your thoughts.*"
+- assertVisible: ".*Tried this on Monday.*"
 - takeScreenshot: 03-back

@@ -99,12 +99,15 @@ targets:
         excludes: ["PrivacyInfo.xcprivacy"]
       - path: Share/PrivacyInfo.xcprivacy
         buildPhase: resources
+      - path: Share/geist-latin.ttf
+        buildPhase: resources
     info:
       path: Share/Info.plist
       properties:
         CFBundleDisplayName: Scales
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [geist-latin.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController

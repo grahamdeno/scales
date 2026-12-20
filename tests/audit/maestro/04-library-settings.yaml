@@ -7,10 +7,22 @@ name: Library, search, settings, help
 - extendedWaitUntil:
     visible: "What's on your mind?"
     timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     text: ".*start with five.*"
 - waitForAnimationToEnd
-- tapOn: "Your thoughts. Open the list."
+# A first tap on the starter card can land without leaving Write. Tap again if the first screen is still up.
+- runFlow:
+    when:
+      visible: "What's on your mind?"
+    commands:
+      - tapOn:
+          text: ".*start with five.*"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Your thoughts.*Open the list."
+    timeout: 8000
+- tapOn: "Your thoughts.*Open the list."
 - waitForAnimationToEnd
 - assertVisible: "Search your thoughts"
 - takeScreenshot: 04-library

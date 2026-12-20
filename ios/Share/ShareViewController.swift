@@ -6,12 +6,23 @@ import UniformTypeIdentifiers
 /// in the App Group container (InboxFile.swift) and closes; the app adds it as a new thought the next time it opens.
 /// Nothing is sent anywhere. A shared link with no text puts the link on the Source line and leaves the text empty;
 /// Keep waits for words.
+/// Colors follow the theme chosen in Scales (Pistachio or Stone), read from the App Group. Type is Geist when the
+/// bundled face is registered, otherwise the system face at the same sizes.
 final class ShareViewController: UIViewController, UITextViewDelegate {
-    // Scales' colors (index.html): plum ground, bone words, a softer plum for the Source line, pistachio for Keep.
-    private let plum = UIColor(red: 0x3B / 255, green: 0x22 / 255, blue: 0x40 / 255, alpha: 1)
-    private let field = UIColor(red: 0x23 / 255, green: 0x13 / 255, blue: 0x2A / 255, alpha: 1)
-    private let bone = UIColor(red: 0xF1 / 255, green: 0xE9 / 255, blue: 0xD8 / 255, alpha: 1)
-    private let muted = UIColor(red: 0xBB / 255, green: 0xA7 / 255, blue: 0xBE / 255, alpha: 1)
+    // Scales' colors (index.html). Pistachio uses plum sheets; Stone uses graphite.
+    private let stone = UserDefaults(suiteName: Inbox.group)?.string(forKey: "scales.theme") == "stone"
+    private var plum: UIColor { stone
+        ? UIColor(red: 0x23 / 255, green: 0x26 / 255, blue: 0x2B / 255, alpha: 1)
+        : UIColor(red: 0x3B / 255, green: 0x22 / 255, blue: 0x40 / 255, alpha: 1) }
+    private var field: UIColor { stone
+        ? UIColor(red: 0x16 / 255, green: 0x18 / 255, blue: 0x1B / 255, alpha: 1)
+        : UIColor(red: 0x23 / 255, green: 0x13 / 255, blue: 0x2A / 255, alpha: 1) }
+    private var bone: UIColor { stone
+        ? UIColor(red: 0xEE / 255, green: 0xEA / 255, blue: 0xE2 / 255, alpha: 1)
+        : UIColor(red: 0xF1 / 255, green: 0xE9 / 255, blue: 0xD8 / 255, alpha: 1) }
+    private var muted: UIColor { stone
+        ? UIColor(red: 0xA5 / 255, green: 0xA3 / 255, blue: 0x9D / 255, alpha: 1)
+        : UIColor(red: 0xBB / 255, green: 0xA7 / 255, blue: 0xBE / 255, alpha: 1) }
     private let pistachio = UIColor(red: 0xB9 / 255, green: 0xC9 / 255, blue: 0xA3 / 255, alpha: 1)
 
     private let textView = UITextView()
@@ -30,16 +41,21 @@ final class ShareViewController: UIViewController, UITextViewDelegate {
 
     // MARK: Layout
 
+    private func geist(_ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight = .regular) -> UIFont {
+        let base = UIFont(name: "Geist-Regular", size: size) ?? UIFont(name: "Geist", size: size) ?? UIFont.systemFont(ofSize: size, weight: weight)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
+    }
+
     private func build() {
         configure(cancelButton, title: "Cancel", color: bone, action: #selector(cancel))
         configure(keepButton, title: "Keep", color: pistachio, action: #selector(keep))
         keepButton.setTitleColor(muted.withAlphaComponent(0.6), for: .disabled)
-        keepButton.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
+        keepButton.titleLabel?.font = geist(.headline, size: 17, weight: .semibold)
 
         let title = UILabel()
         title.text = "Scales"
         title.textColor = muted
-        title.font = UIFont.preferredFont(forTextStyle: .subheadline)
+        title.font = geist(.subheadline, size: 15)
         title.adjustsFontForContentSizeCategory = true
         title.textAlignment = .center
         title.isAccessibilityElement = false
@@ -52,17 +68,18 @@ final class ShareViewController: UIViewController, UITextViewDelegate {
         textView.backgroundColor = field
         textView.textColor = bone
         textView.tintColor = pistachio
-        textView.font = UIFont.preferredFont(forTextStyle: .body)
+        textView.font = geist(.body, size: 17)
         textView.adjustsFontForContentSizeCategory = true
         textView.textContainerInset = UIEdgeInsets(top: 12, left: 10, bottom: 12, right: 10)
         textView.layer.cornerRadius = 12
         textView.delegate = self
         textView.accessibilityLabel = "Thought"
+        textView.keyboardAppearance = .dark
 
         sourceField.backgroundColor = field
         sourceField.textColor = bone
         sourceField.tintColor = pistachio
-        sourceField.font = UIFont.preferredFont(forTextStyle: .callout)
+        sourceField.font = geist(.callout, size: 16)
         sourceField.adjustsFontForContentSizeCategory = true
         sourceField.attributedPlaceholder = NSAttributedString(string: "Source (optional)", attributes: [.foregroundColor: muted])
         sourceField.autocorrectionType = .no
@@ -71,6 +88,7 @@ final class ShareViewController: UIViewController, UITextViewDelegate {
         sourceField.layer.cornerRadius = 12
         sourceField.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 44))
         sourceField.leftViewMode = .always
+        sourceField.keyboardAppearance = .dark
         sourceField.addTarget(self, action: #selector(done), for: .editingDidEndOnExit)
         sourceField.accessibilityLabel = "Source"
         // The Source line keeps its own height (and grows with Dynamic Type); the text takes the rest of the sheet.
@@ -101,7 +119,7 @@ final class ShareViewController: UIViewController, UITextViewDelegate {
     private func configure(_ b: UIButton, title: String, color: UIColor, action: Selector) {
         b.setTitle(title, for: .normal)
         b.setTitleColor(color, for: .normal)
-        b.titleLabel?.font = UIFont.preferredFont(forTextStyle: .body)
+        b.titleLabel?.font = geist(.body, size: 17)
         b.titleLabel?.adjustsFontForContentSizeCategory = true
         b.addTarget(self, action: action, for: .touchUpInside)
         b.translatesAutoresizingMaskIntoConstraints = false
