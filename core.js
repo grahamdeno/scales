@@ -3,7 +3,7 @@
 // What a visit meant is read from how long it lasted and whether they wrote anything.
 (function (root) {
   "use strict";
-  var VERSION = "2.39.0";
+  var VERSION = "2.39.1";
 
   // How a visit is read. Time counts only while the app is open and the thought is on screen.
   var SKIP_MAX_MS = 20000;     // 20 s or less: skipped (2.1.0; was 7 s)
@@ -1043,30 +1043,34 @@
 
   // Human-readable Markdown of every thought: the words, who said it, the note, linked thoughts, and the kept argument.
   // JSON backups stay the restore format; this is for Notes, Obsidian, or any writing app.
+  // 2.39.1: each thought appears once (no heading that repeats it), thoughts are set apart by a rule, and a line that
+  // would read as Markdown (a heading, a list, a quote) is escaped so the words come through as written.
+  function mdSafe(text) {
+    return String(text).split("\n").map(function (ln) {
+      return ln.replace(/^(\s*)([#>*+-])(?=\s|$)/, "$1\\$2").replace(/^(\s*\d+)([.)])(?=\s|$)/, "$1\\$2");
+    }).join("\n");
+  }
   function markdownExport(store) {
     var thoughts = list(store || {}).slice().sort(function (a, b) {
       return (a.created || "") < (b.created || "") ? -1 : (a.created || "") > (b.created || "") ? 1 : 0;
-    });
-    var lines = ["# Scales", ""];
-    thoughts.forEach(function (t) {
-      if (!t || !t.text) return;
-      lines.push("## " + String(t.text).split("\n")[0].slice(0, 80));
-      lines.push("");
-      lines.push(String(t.text));
-      if (t.by) lines.push("", "*" + String(t.by) + "*");
-      if (t.note) lines.push("", String(t.note));
-      if (t.grewFrom && store[t.grewFrom] && store[t.grewFrom].text) lines.push("", "Grew from: " + String(store[t.grewFrom].text).split("\n")[0]);
-      if (t.ledTo && store[t.ledTo] && store[t.ledTo].text) lines.push("", "Led to: " + String(store[t.ledTo].text).split("\n")[0]);
+    }).filter(function (t) { return t && t.text; });
+    var first = function (id) { return mdSafe(String(store[id].text).split("\n")[0]); };
+    var blocks = thoughts.map(function (t) {
+      var lines = [mdSafe(t.text)];
+      if (t.by) lines.push("", "*" + mdSafe(t.by) + "*");
+      if (t.note) lines.push("", mdSafe(t.note));
+      if (t.grewFrom && store[t.grewFrom] && store[t.grewFrom].text) lines.push("", "Grew from: " + first(t.grewFrom));
+      if (t.ledTo && store[t.ledTo] && store[t.ledTo].text) lines.push("", "Led to: " + first(t.ledTo));
       var arg = argFor(t), pro = proFor(t);
       if (arg) {
-        lines.push("", "Against it: " + arg.against);
-        if (arg.assumes) lines.push("Assumes: " + arg.assumes);
-        if (pro) lines.push("For it: " + pro.pro);
+        lines.push("", "Against it: " + mdSafe(arg.against));
+        if (arg.assumes) lines.push("Assumes: " + mdSafe(arg.assumes));
+        if (pro) lines.push("For it: " + mdSafe(pro.pro));
       }
       if (t.away) lines.push("", "_Put away_");
-      lines.push("");
+      return lines.join("\n");
     });
-    return lines.join("\n").replace(/\n+$/, "\n");
+    return "# Scales\n\n" + blocks.join("\n\n---\n\n") + "\n";
   }
 
   var api = { VERSION: VERSION, reword: reword, insights: insights, WAS_KEEP: WAS_KEEP, argRequest: argRequest, parseArg: parseArg, argFor: argFor, insightLine: insightLine, argForRequest: argForRequest, parseFor: parseFor, proFor: proFor, keepArg: keepArg, earlierArgs: earlierArgs, tensionBatches: tensionBatches, tensionRequest: tensionRequest, tensionPool: tensionPool, tensionCheck: tensionCheck, checkSaysTension: checkSaysTension, parseTensions: parseTensions, mergeTensions: mergeTensions, liveTensions: liveTensions, tensionKey: tensionKey, TEN_KEEP: TEN_KEEP,

@@ -1150,6 +1150,12 @@ test("markdown export: thought, attribution, note, links and kept argument, huma
   assert.match(md, /Against it: Rest can become avoidance\./);
   assert.match(md, /For it: Without rest the work frays\./);
   assert.match(md, /_Put away_/);
+  // 2.39.1: each thought once (no repeating heading), thoughts apart by a rule, Markdown-looking lines escaped.
+  assert.equal((md.match(/Rest is part of the work\./g) || []).length, 2, "the thought, and once as Led to");
+  assert.doesNotMatch(md, /^## /m);
+  assert.match(md, /\n\n---\n\n/);
+  const esc = N.markdownExport({ x: { id: "x", text: "# not a heading\n- not a list\n3. not numbered\n#tag stays", created: "1" } });
+  assert.match(esc, /\\# not a heading\n\\- not a list\n3\\\. not numbered\n#tag stays/);
   const html = read("index.html");
   assert.match(html, /id="setMarkdown"/); assert.match(html, /Copy Markdown/); assert.match(html, /Export Markdown/);
   assert.match(html, /data-open-theme/);
@@ -1168,4 +1174,18 @@ test("iPhone keyboard and Share Sheet follow plum sheets, hide the form bar, and
   assert.match(share, /Geist-Regular/);
   assert.match(yml, /UIAppFonts: \[geist-latin\.ttf\]/);
   assert.ok(fs.existsSync(path.join(root, "ios/Share/geist-latin.ttf")), "Geist is bundled for the Share Sheet");
+});
+
+test("appearance: the iPhone app reports the real Light or Dark; the keyboard's dark web view can't flip the colors (2.39.1)", () => {
+  const html = read("index.html"), swift = read("ios/App/WebViewController.swift");
+  assert.match(html, /:root\[data-sys="dark"\]:not\(\[data-look="light"\]\) \{ --ground: #3B2240;/);
+  assert.match(html, /@media \(prefers-color-scheme: dark\) \{\n  :root:not\(\[data-sys\]\):not\(\[data-look="light"\]\)/);
+  assert.match(html, /:root\[data-theme="stone"\]\[data-sys="dark"\]:not\(\[data-look="light"\]\)/);
+  assert.match(html, /:root\[data-theme="stone"\]:not\(\[data-sys\]\):not\(\[data-look="light"\]\)/);
+  assert.match(html, /window\.scalesAppearance = function/);
+  assert.match(swift, /w\.traitCollection\.userInterfaceStyle == \.dark/);
+  assert.match(swift, /registerForTraitChanges\(\[UITraitUserInterfaceStyle\.self\]\)/);
+  assert.match(html, /\.kb #editDelete \{ visibility: hidden; \}/);
+  assert.match(html, /\.kb \.sheetform textarea\.big\.more \{/);
+  assert.match(read("ios/Share/ShareViewController.swift"), /kCTFontVariationAttribute/);
 });

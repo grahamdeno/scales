@@ -147,6 +147,30 @@ const imgSize = (page) => page.evaluate(() => new Promise((r) => { const im = ne
     await ctx.close();
   }
 
+  // 5. (2.39.1) The phone's real appearance wins over a darkened web view; Edit offers only Done while typing; a long
+  //    field fades at its bottom edge while there is more below.
+  {
+    const { page, errs, ctx } = await open(browser, base, { c: mk("c", LONG) }, "c");
+    await page.evaluate(() => window.scalesAppearance("light"));
+    await page.emulateMedia({ colorScheme: "dark" }); await page.waitForTimeout(100);
+    const g1 = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ground").trim());
+    ok(/^#b9c9a3$/i.test(g1) || g1 === "var(--pist)", "appearance: the web view going dark keeps the reading ground pistachio when the phone is Light (" + g1 + ")");
+    await page.evaluate(() => window.scalesAppearance("dark")); await page.waitForTimeout(50);
+    ok((await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ground").trim())) === "#3B2240", "appearance: the phone in Dark makes it plum");
+    await page.emulateMedia({ colorScheme: "light" }); await page.evaluate(() => window.scalesAppearance("light"));
+    await page.click("#words"); await page.waitForTimeout(600);
+    ok(await page.locator("#editDelete").isVisible(), "edit: Delete shows with the keyboard down");
+    await page.evaluate(() => window.scalesKeyboard(330)); await page.waitForTimeout(200);
+    ok(!(await page.locator("#editDelete").isVisible()) && await page.locator("#editDone").isVisible(), "edit: only Done while typing");
+    ok(await page.evaluate(() => document.querySelector("#editText").classList.contains("more")), "edit: a long thought fades at the bottom while there is more below");
+    await page.evaluate(() => { const t = document.querySelector("#editText"); t.scrollTop = t.scrollHeight; t.dispatchEvent(new Event("scroll")); }); await page.waitForTimeout(100);
+    ok(!(await page.evaluate(() => document.querySelector("#editText").classList.contains("more"))), "edit: no fade once scrolled to the end");
+    await page.evaluate(() => window.scalesKeyboard(0)); await page.waitForTimeout(150);
+    ok(await page.locator("#editDelete").isVisible(), "edit: Delete returns when the keyboard goes");
+    ok(errs.length === 0, "2.39.1: no page errors " + errs.join(" | "));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);
 })();

@@ -358,9 +358,23 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         saveTheme((obj["theme"] as? String) ?? "pistachio")
     }
 
+    // 2.39.1: the page's colors follow the phone's real Light or Dark, read from the window. The web view itself may be
+    // darkened for the keyboard on plum sheets (applyKeyboardLook), which the page must not mistake for Dark mode.
+    private var watchingAppearance = false
+    private func sendAppearance() {
+        guard let w = view.window else { return }
+        let dark = w.traitCollection.userInterfaceStyle == .dark
+        run("window.scalesAppearance && window.scalesAppearance('\(dark ? "dark" : "light")')")
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         view.window?.overrideUserInterfaceStyle = overrideUserInterfaceStyle
+        if !watchingAppearance, let w = view.window {
+            watchingAppearance = true
+            w.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIWindow, _: UITraitCollection) in self?.sendAppearance() }
+        }
+        sendAppearance()
         if web.url == nil && (!store.exists || legacyCheck) { migrate() }
     }
 

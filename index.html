@@ -40,8 +40,14 @@ try { var u0 = JSON.parse(localStorage.getItem("scales.next.ui.v1")) || {}, lk =
   --ease-back: cubic-bezier(.34,1.56,.64,1);
 }
 /* Dark follows the phone, unless Settings, Appearance says Light or Dark (2.8.0; data-look on <html>). */
+/* 2.39.1: in the iPhone app, data-sys carries the phone's real Light or Dark (the app may darken the web view
+   itself so the keyboard is dark on plum sheets, which would otherwise flip these colors). The browser has no data-sys
+   and follows prefers-color-scheme as before. */
+:root[data-sys="dark"]:not([data-look="light"]) { --ground: #3B2240; --ground-ink: #F1E9D8; --ground-muted: #BBA7BE; --ground-line: rgba(241,233,216,.14);
+  --plum: #23132A; --plum-muted: #B09CB4; --plum-faint: #9A86A0;
+  --toast-bg: var(--pist); --toast-ink: #2A1E2E; color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-look="light"]) { --ground: #3B2240; --ground-ink: #F1E9D8; --ground-muted: #BBA7BE; --ground-line: rgba(241,233,216,.14);
+  :root:not([data-sys]):not([data-look="light"]) { --ground: #3B2240; --ground-ink: #F1E9D8; --ground-muted: #BBA7BE; --ground-line: rgba(241,233,216,.14);
     --plum: #23132A; --plum-muted: #B09CB4; --plum-faint: #9A86A0;
     --toast-bg: var(--pist); --toast-ink: #2A1E2E; color-scheme: dark; }
 }
@@ -53,8 +59,10 @@ try { var u0 = JSON.parse(localStorage.getItem("scales.next.ui.v1")) || {}, lk =
    Dark follows the default's rule: the thought on graphite, the sheets a step darker. */
 :root[data-theme="stone"] { --ground: #C9C6BD; --ground-ink: #1F2124; --ground-muted: #4E4B44; --ground-line: rgba(31,33,36,.14);
   --plum: #23262B; --plum-ink: #EEEAE2; --plum-muted: #A5A39D; --plum-faint: #9A9893; --toast-bg: #1F2124; --toast-ink: #C9C6BD; }
+:root[data-theme="stone"][data-sys="dark"]:not([data-look="light"]) { --ground: #23262B; --ground-ink: #EEEAE2; --ground-muted: #A5A39D; --ground-line: rgba(238,234,226,.14);
+  --plum: #16181B; --plum-muted: #98968F; --plum-faint: #8E8C86; --toast-bg: var(--pist); --toast-ink: #1F2124; }
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="stone"]:not([data-look="light"]) { --ground: #23262B; --ground-ink: #EEEAE2; --ground-muted: #A5A39D; --ground-line: rgba(238,234,226,.14);
+  :root[data-theme="stone"]:not([data-sys]):not([data-look="light"]) { --ground: #23262B; --ground-ink: #EEEAE2; --ground-muted: #A5A39D; --ground-line: rgba(238,234,226,.14);
     --plum: #16181B; --plum-muted: #98968F; --plum-faint: #8E8C86; --toast-bg: var(--pist); --toast-ink: #1F2124; }
 }
 :root[data-theme="stone"][data-look="dark"] { --ground: #23262B; --ground-ink: #EEEAE2; --ground-muted: #A5A39D; --ground-line: rgba(238,234,226,.14);
@@ -424,6 +432,10 @@ textarea::placeholder { color: var(--plum-faint); }
    makes room: Edit and Write stop above it and a long thought scrolls inside its own field, lists get room to scroll
    their last rows above it, and the Insight line steps aside while you search. */
 .kb .sheetform { bottom: calc(var(--kb) + 72px); }
+/* 2.39.1: while typing, Edit offers only Done; Delete comes back when the keyboard goes. A long thought capped above
+   the keyboard fades at its bottom edge while there is more below, instead of cutting a line in half. */
+.kb #editDelete { visibility: hidden; }
+.kb .sheetform textarea.big.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
 .kb .formfoot { bottom: calc(var(--kb) + 8px); background: var(--plum); padding-top: 8px; border-top: 1px solid var(--line); }
 .kb .sheetform textarea.big { max-height: calc(100% - 16px); overflow-y: auto; }
 .kb #libList { padding-bottom: calc(var(--kb) + 24px); }
@@ -988,8 +1000,8 @@ textarea::placeholder { color: var(--plum-faint); }
 <p class="sr" id="tipSay" aria-live="polite"></p>
 <div id="saveFail" role="alert" hidden><p id="saveFailMsg"></p><div class="sfa"><button type="button" id="saveFailGo">Back up now</button><button type="button" id="saveFailOk">Dismiss</button></div></div>
 
-<script src="core.js?v=2.39.0"></script>
-<script src="sets.js?v=2.39.0"></script>
+<script src="core.js?v=2.39.1"></script>
+<script src="sets.js?v=2.39.1"></script>
 <script>
 (function () {
   "use strict";
@@ -1192,7 +1204,9 @@ textarea::placeholder { color: var(--plum-faint); }
 
   // ---------- modes ----------
   var mode = "meet";
-  function grow(ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
+  function grow(ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; moreBelow(ta); }
+  function moreBelow(ta) { ta.classList.toggle("more", ta.scrollHeight - ta.scrollTop - ta.clientHeight > 2); }
+  document.addEventListener("scroll", function (e) { var t = e.target; if (t && t.matches && t.matches(".sheetform textarea.big")) moreBelow(t); }, true);
   // 2.39.0 (1.3): with the keyboard up, a long thought is capped at the space above it (CSS) and scrolls in its own field,
   // which keeps the line being typed in view; the top lines are a short scroll up inside the field.
   function growAll() { Array.prototype.forEach.call(document.querySelectorAll(".sheetform textarea"), grow); }
@@ -1222,6 +1236,14 @@ textarea::placeholder { color: var(--plum-faint); }
     if (key !== lastBar) { lastBar = key; post({ type: "bar", style: want, keyboard: kbWant }); }
   }
   if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", function () { lastBar = ""; barStyle(); });
+  // 2.39.1: the iPhone app reports the phone's real Light or Dark (from the window, not the web view, which it may
+  // darken for the keyboard). With data-sys set, the colors follow it instead of prefers-color-scheme, so a dark
+  // keyboard can never turn the reading screen plum, and the keyboard choice below reads the real reading ground.
+  window.scalesAppearance = function (v) {
+    var want = v === "dark" ? "dark" : "light";
+    if (document.documentElement.getAttribute("data-sys") === want) return;
+    document.documentElement.setAttribute("data-sys", want); themeColor(); lastBar = ""; barStyle();
+  };
   var editHideT = 0;
   function setMode(m) {
     if (m !== mode) track("screen", { to: m });
@@ -2468,7 +2490,7 @@ window.scalesSaved = function (r) {
   renderMeet(true);
   track("boot", { v: C.VERSION, build: (window.scalesNative && window.scalesNative.build) || "", native: NATIVE ? 1 : 0, tf: window.scalesNative && window.scalesNative.testflight ? 1 : 0,
     ms: Math.round(window.performance && performance.now ? performance.now() : 0), w: window.innerWidth, h: window.innerHeight,
-    dark: window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0, look: ui.look || "auto", tz: new Date().getTimezoneOffset(),
+    dark: (document.documentElement.getAttribute("data-sys") ? document.documentElement.getAttribute("data-sys") === "dark" : window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? 1 : 0, look: ui.look || "auto", tz: new Date().getTimezoneOffset(),
     thoughts: C.list(store).length });
 
   // ---------- Apple Intelligence (2.6.0; a regular feature in the iPhone app from 2.16.0) ----------
