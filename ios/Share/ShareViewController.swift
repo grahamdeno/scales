@@ -1,4 +1,5 @@
 import UIKit
+import CoreText
 import UniformTypeIdentifiers
 
 /// The Share Sheet extension (2.38.0, Scales 1.2): select text in any app, tap Share, then Scales. A small sheet in Scales'
@@ -41,8 +42,16 @@ final class ShareViewController: UIViewController, UITextViewDelegate {
 
     // MARK: Layout
 
+    // 2.39.1: the bundled Geist is a variable font, so a weight is asked for on its wght axis (600 for Keep, as in the
+    // app); asking for the font by name alone always gave the regular weight.
     private func geist(_ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight = .regular) -> UIFont {
-        let base = UIFont(name: "Geist-Regular", size: size) ?? UIFont(name: "Geist", size: size) ?? UIFont.systemFont(ofSize: size, weight: weight)
+        var base = UIFont.systemFont(ofSize: size, weight: weight)
+        if let regular = UIFont(name: "Geist-Regular", size: size) ?? UIFont(name: "Geist", size: size) {
+            let wght: CGFloat = weight == .semibold ? 600 : weight == .bold ? 700 : weight == .medium ? 500 : 400
+            let tag = 0x77676874 // 'wght'
+            let d = regular.fontDescriptor.addingAttributes([UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [tag: wght]])
+            base = UIFont(descriptor: d, size: size)
+        }
         return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
     }
 

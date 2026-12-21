@@ -54,6 +54,15 @@ copied in on first open until 2.34.0; since 2.35.0 it is not read (Graham was it
 - Choosing a model: Opus for feel, data safety and judgment calls; Sonnet for well-specified building, tests and
   shipping; Haiku for mechanical edits.
 
+## 1.3 (2.39.1): fixes after the 21 December review of #328
+
+- The page's Light or Dark follows the phone's real appearance from the iPhone app (`data-sys`, `window.scalesAppearance`),
+  so the web view darkened for the keyboard on plum sheets can't turn the reading screen plum. The browser still uses
+  prefers-color-scheme.
+- Edit with the keyboard up shows only Done; a long thought capped above the keyboard fades at its bottom edge while
+  there is more below. Markdown export lists each thought once, apart by a rule, with Markdown-looking lines escaped.
+  The Share Sheet's Keep uses Geist at weight 600. What's New is six lines.
+
 ## 1.3 (2.39.0): test build (from 7 December 2026)
 
 - Approved by Graham 7 December 2026 and built in one chat at his request (no separate Build chat or independent review).
