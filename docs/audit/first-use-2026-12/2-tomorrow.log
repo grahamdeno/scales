@@ -1,0 +1,17 @@
+Running on iPhone Air - iOS 26.5 - EEF9A131-7D11-41A6-85E9-390B2F04E470
+ > Flow Tomorrow
+Launch app "com.grahamdeno.scales"... COMPLETED
+Assert that ".*Your thoughts.*" is visible... FAILED
+
+Assertion is false: ".*Your thoughts.*" is visible
+
+Assertion '".*Your thoughts.*" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/Users/runner/work/scales/scales/ios-audit/./2026-12-24_052128
