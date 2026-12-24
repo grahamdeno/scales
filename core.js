@@ -3,7 +3,7 @@
 // What a visit meant is read from how long it lasted and whether they wrote anything.
 (function (root) {
   "use strict";
-  var VERSION = "2.39.1";
+  var VERSION = "2.39.2";
 
   // How a visit is read. Time counts only while the app is open and the thought is on screen.
   var SKIP_MAX_MS = 20000;     // 20 s or less: skipped (2.1.0; was 7 s)
@@ -236,10 +236,17 @@
     return r[0] || null;
   }
 
-  // The earliest day anything comes back, for "Next one back ..." when nothing is due.
+  // The earliest day anything is due. Not the day it comes back: see nextBack.
   function nextDue(store) {
     var r = inRotation(store).map(function (t) { return t.due; }).sort();
     return r[0] || null;
+  }
+
+  // The day something really comes back, for the end-of-day screen (2.39.2). Asked of tomorrow's own pile, because a day
+  // with room tops up with thoughts that are not due yet: the earliest due date can be days later than the return.
+  function nextBack(store, log, now) {
+    var t = new Date(now.getTime()); t.setDate(t.getDate() + 1);
+    return nextCard(store, log, t).card ? addDays(dayKey(now), 1) : null;
   }
 
   // ---- Sets (2.3.0) ----
@@ -670,7 +677,7 @@
     { key: "avoid", name: "Avoiding", short: "Avoiding", note: "You keep moving past these." },
     { key: "sit", name: "Sitting with", short: "Sitting with", note: "You stayed with these lately." },
     { key: "seen", name: "Seen, not sat with", short: "Seen", note: "Met, but you moved on." },
-    { key: "new", name: "Not met yet", short: "Not met", note: "Still arriving, a few a day." }
+    { key: "new", name: "Not met yet", short: "Not met", note: "Not shown to you yet." }
   ];
   function standingName(key) { for (var i = 0; i < STANDINGS.length; i++) if (STANDINGS[i].key === key) return STANDINGS[i].short; return ""; }
   // "now", "12m", "3h", then the age labels (2d, 5w ...).
@@ -1077,7 +1084,7 @@
     standing: standing, standingName: standingName, STANDINGS: STANDINGS, libraryGroups: libraryGroups, justSeen: justSeen, sinceLabel: sinceLabel, nudgeLine: nudgeLine, ageDays: ageDays, ageLabel: ageLabel, historyLine: historyLine, SKIP_MAX_MS: SKIP_MAX_MS, THOUGHT_MIN_MS: THOUGHT_MIN_MS, IDLE_MS: IDLE_MS, SKIP_GAP: SKIP_GAP, AVOID_PER_DAY: AVOID_PER_DAY, shuffleKey: shuffleKey,
     dayKey: dayKey, addDays: addDays, classify: classify, nextGap: nextGap, recordVisit: recordVisit, breatheMode: breatheMode, weight: weight,
     make: make, addInbox: addInbox, INBOX_TEXT_MAX: INBOX_TEXT_MAX, protectedThought: protectedThought, looksQuoted: looksQuoted, SET_PER_DAY: SET_PER_DAY, addSet: addSet, removeSet: removeSet, fromSet: fromSet, addStarters: addStarters, splitBy: splitBy, parseImport: parseImport, importThoughts: importThoughts, IMPORT_PER_DAY: IMPORT_PER_DAY, themeSample: themeSample, parseThemes: parseThemes, matchTheme: matchTheme, themeWeek: themeWeek, weekFacts: weekFacts, onTrial: onTrial, clearPutAway: clearPutAway, clearable: clearable, bookmarked: bookmarked, recentlyAdded: recentlyAdded, NEW_DAYS: NEW_DAYS, list: list, inRotation: inRotation, putAway: putAway, dueToday: dueToday, DAY_SIZE: DAY_SIZE, isNew: isNew, todayLog: todayLog, nextCard: nextCard, sessionPos: sessionPos, waiting: waiting, EVENTS_MAX: EVENTS_MAX, track: track, mergeEvents: mergeEvents, snapshot: snapshot, soonest: soonest,
-    nextDue: nextDue, logVisit: logVisit, LOG_MAX: LOG_MAX, restoreFrom: restoreFrom, mergeLog: mergeLog, whenLabel: whenLabel,
+    nextDue: nextDue, nextBack: nextBack, logVisit: logVisit, LOG_MAX: LOG_MAX, restoreFrom: restoreFrom, mergeLog: mergeLog, whenLabel: whenLabel,
     FULL_TRIAL_DAYS: FULL_TRIAL_DAYS, FULL_PRICE: FULL_PRICE, fullState: fullState, fullOpen: fullOpen, fullLine: fullLine,
     CARD_LOOKS: CARD_LOOKS, CARD_SIZES: CARD_SIZES, cardLayout: cardLayout, cardLook: cardLook, wrapLines: wrapLines, markdownExport: markdownExport };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ScalesNext = api;

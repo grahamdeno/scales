@@ -26,6 +26,7 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 24 Dec 2026 | Small collections keep returning every day; the words change to match. | The end screen promised five days, but thoughts came back the next day. Graham chose this over days with nothing to see. |
 | 7 Dec 2026 | 1.3 scope: Argue with it refusals and questions, the keyboard in Edit and the list, Share as a card (as mocked). French and Spanish move to 1.4. Built in one chat at Graham's request, test build go given. | Graham's report and approval, 7 December 2026. |
 | 22 Nov 2026 | 1.2 scope: box breathing, a custom put-away haptic, Share Sheet import. French and Spanish follow in 1.3. | Graham's picks after the 1.1 release. |
 | 22 Nov 2026 | Box breathing grows the words 1.8% (the Gentle size); haptics carry the rhythm. | 3% and 5% were judged distracting. |
@@ -38,6 +39,8 @@ Newest first.
 
 - **1.2:** approved 22 November 2026. Items, in build order: 1 Box breathing, 2 Put-away haptic, 3 Share Sheet import.
 - **1.3:** approved 7 December 2026: items 4 to 6 below. Test build go given the same day.
+- **1.3.1:** the first-use audit fixes (web 2.39.2): the end screen names the real return day, and the next thought fades in
+  once on a swipe. Test build waits for Graham's go.
 - **1.4:** French and Spanish (app text and App Store listing). Not yet shaped.
 - **Purchases:** no change (Scales Full, `com.grahamdeno.scales.full`, $6.99).
 - **Branch:** reviewed 1.2 PRs collect on `next-1.2` (merge go, no upload); one PR `next-1.2` to `main` makes the
