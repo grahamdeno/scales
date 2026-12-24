@@ -57,6 +57,18 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     ok(Math.abs(pre.top - last.top) < 2 && pre.all.split("/").length === last.all.split("/").length && pre.w === last.w, name + ": it waits in the same place, with the same lines and weight (" + pre.all + " / " + last.all + ")");
     await wait(300);
   }
+  // The day ends at 30: with exactly 30 thoughts nothing is left to keep going with, so it names the day; with 31 it offers more.
+  for (const n of [30, 31]) {
+    await page.evaluate((n) => {
+      const C = window.ScalesNext, now = new Date(), store = {}, log = [];
+      for (let i = 0; i < n; i++) { const t = C.make("Thought " + i, now); store[t.id] = t; if (i < 30) C.logVisit(log, { id: t.id, at: now.toISOString(), ms: 3000, kind: "skipped", how: "next", pile: "due" }); }
+      localStorage.setItem("scales.next.thoughts.v1", JSON.stringify(store)); localStorage.setItem("scales.next.log.v1", JSON.stringify(log));
+      localStorage.setItem("scales.next.ui.v1", JSON.stringify({ nudged: true, learnedUp: true, learnedDown: true }));
+    }, n);
+    await page.reload(); await wait(700);
+    const sub = await page.textContent("#emptySub"), keep = await page.isVisible("#earlyBtn");
+    ok(n === 30 ? sub === "Next one back tomorrow." && !keep : /Keep going/.test(sub) && keep, n + " thoughts, 30 met: " + sub + " Keep going " + (keep ? "shown" : "not shown"));
+  }
   ok(errs.length === 0, "no page errors " + errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);

@@ -1309,7 +1309,7 @@ textarea::placeholder { color: var(--plum-faint); }
     if (!t) {
       $("carry").hidden = true; $("srActs").hidden = true; $("empty").hidden = false;
       var nd = C.nextBack(store, lsGet(KEY_LOG, []), now()), probe = C.nextCard(store, lsGet(KEY_LOG, []), now(), null, true);
-      var atLimit = ui.why === "limit" && !more();
+      var atLimit = ui.why === "limit" && !more() && !!probe.card; // exactly 30 thoughts: nothing is left to keep going with
       if (sess && sess.closing !== (ui.why || "none")) { sess.closing = ui.why || "none"; track("closing", { why: ui.why || "none", shown: C.todayLog(lsGet(KEY_LOG, []), now()).length }); }
       $("emptyHead").textContent = atLimit ? "That's " + C.DAY_SIZE + " for today." : "That's all for today.";
       $("emptySub").textContent = atLimit ? "Keep going as long as you like." : nd ? nextBackText(C.whenLabel(nd, now())) : "Everything is put away.";
