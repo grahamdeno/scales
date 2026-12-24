@@ -1,0 +1,11 @@
+# The same phone, one day later (the workflow moves the Mac's clock): does the end screen's date hold?
+appId: com.grahamdeno.scales
+name: Tomorrow
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: tomorrow-1-open

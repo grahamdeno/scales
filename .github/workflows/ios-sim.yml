@@ -9,10 +9,13 @@ name: iPhone Simulator audit
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   simulator:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - name: Pick Xcode
@@ -67,38 +70,34 @@ jobs:
           M="$(find "$HOME/.maestro" -type f -name maestro -path '*/bin/*' | head -1)"
           test -n "$M" || { echo "::error::no maestro binary in the download"; exit 1; }
           chmod +x "$M"; dirname "$M" >> "$GITHUB_PATH"
-      - name: Walk the flows
+      # First-use audit (this branch only): a new person's first session, filmed, then the next day.
+      - name: Walk the first-use flows
         env:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
         run: |
-          # pipefail: without it the tee hides a failed flow and the run shows green.
-          set -o pipefail
-          mkdir -p ios-audit
-          cd ios-audit
-          maestro --device "${{ steps.sim.outputs.udid }}" test ../tests/audit/maestro --format junit --output results.xml --test-output-dir . 2>&1 | tee maestro.log
-      - name: What the screen held when a flow failed
-        if: failure()
+          U="${{ steps.sim.outputs.udid }}"
+          mkdir -p ios-audit && cd ios-audit
+          xcrun simctl list devices booted | tee device.txt
+          walk() {
+            xcrun simctl io "$U" recordVideo --codec h264 --force "$1.mp4" & V=$!
+            sleep 3
+            maestro --device "$U" test "../tests/audit/firstuse/$1.yaml" --test-output-dir . 2>&1 | tee "$1.log" || true
+            kill -INT $V; wait $V || true
+          }
+          walk 1-own
+          # A day later. The simulator reads the Mac's clock.
+          sudo systemsetup -setusingnetworktime off >/dev/null 2>&1 || true
+          xcrun simctl terminate "$U" com.grahamdeno.scales || true
+          sudo date -v+1d; date | tee clock.txt
+          walk 2-tomorrow
+          sudo date -v-1d
+          walk 3-five
+      - name: Keep the evidence on this branch
+        if: always()
         run: |
-          UDID="${{ steps.sim.outputs.udid }}"
-          python3 tests/audit/screen.py "$UDID" "last screen" || true
-          echo "== the app's save file"
-          C="$(xcrun simctl get_app_container "$UDID" com.grahamdeno.scales data)"
-          python3 - "$C/Library/Application Support/Scales/store.json" <<'PY' || true
-          import json,sys
-          try: d=json.load(open(sys.argv[1]))
-          except Exception as e: print("no readable save file:",e); sys.exit(0)
-          print("rev",d.get("rev"))
-          for k,v in d.get("data",{}).items(): print("key",k,len(v),"chars")
-          PY
-          echo "== the app's own log lines (Debug build)"
-          xcrun simctl spawn "$UDID" log show --last 30m --style compact --predicate 'eventMessage CONTAINS "SCALESSTORE"' | grep SCALESSTORE | sed 's/^.*SCALESSTORE/SCALESSTORE/' | tail -40 || true
-          grep -E "\\[(Failed|Passed)\\]" ios-audit/maestro.log | sed 's/^/::warning::/' || true
-      - name: Screenshots of the safe areas
-        if: always()
-        run: xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot ios-audit/last-screen.png || true
-      - uses: actions/upload-artifact@v5
-        if: always()
-        with:
-          name: ios-sim-audit
-          path: ios-audit
-          retention-days: 7
+          mkdir -p docs/audit/first-use-2026-12
+          find ios-audit -name '*.png' -exec cp {} docs/audit/first-use-2026-12/ \;
+          cp ios-audit/*.mp4 ios-audit/*.log ios-audit/*.txt docs/audit/first-use-2026-12/ || true
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f docs/audit/first-use-2026-12
+          git commit -m "First-use audit: simulator evidence" && git push origin "HEAD:${{ github.ref_name }}"
