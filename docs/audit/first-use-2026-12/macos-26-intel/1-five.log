@@ -1,0 +1,16 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on iPhone Air - iOS 26.5 - EEF9A131-7D11-41A6-85E9-390B2F04E470
+ > Flow Start with five, to the end screen
+Launch app "com.grahamdeno.scales" with clear state... COMPLETED
+Assert that "What's on your mind?" is visible... COMPLETED
+Tap on ".*start with five.*"... COMPLETED
+Assert that ".*Your thoughts.*" is visible... COMPLETED
+Take screenshot five-1-first-card... COMPLETED
+Repeat while ".*all for today.*" is not visible (up to 7 times)...
+  Swipe from (50%, 55%) to (50%, 25%) in 400 ms... COMPLETED
+  Wait for animation to end... COMPLETED
+Repeat while ".*all for today.*" is not visible (up to 7 times)... COMPLETED
+Take screenshot five-2-end... COMPLETED
+Assert that ".*all for today.*" is visible... COMPLETED
+Assert that ".*Next one back.*" is visible... COMPLETED

@@ -1,0 +1,8 @@
+Running on iPhone Air - iOS 26.5 - EEF9A131-7D11-41A6-85E9-390B2F04E470
+ > Flow Tomorrow
+Launch app "com.grahamdeno.scales"... COMPLETED
+Assert that ".*Your thoughts.*" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot tomorrow-1-open... COMPLETED
+Assert that ".*all for today.*" is not visible... COMPLETED
+Assert that ".*Edit this thought.*" is visible... COMPLETED
