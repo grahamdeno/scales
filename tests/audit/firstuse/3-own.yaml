@@ -30,6 +30,8 @@ name: Own thought, first session
     duration: 400
 - waitForAnimationToEnd
 - takeScreenshot: own-4-after-one-swipe
+- assertVisible: ".*all for today.*"
+- assertVisible: ".*Next one back.*"
 - tapOn: "Your thoughts.*Open the list."
 - waitForAnimationToEnd
 - takeScreenshot: own-5-list

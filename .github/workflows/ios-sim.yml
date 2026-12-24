@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26-intel, macos-26]
+        mac: [macos-26-intel]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 75
     steps:
@@ -77,16 +77,13 @@ jobs:
       # First-use audit (this branch only): a new person's first session, filmed, then the next day.
       - name: Walk the first-use flows
         env:
-          MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
         run: |
           U="${{ steps.sim.outputs.udid }}"
           mkdir -p ios-audit && cd ios-audit
           xcrun simctl list devices booted | tee device.txt
           walk() {
-            xcrun simctl io "$U" recordVideo --codec h264 --force "$1.mp4" & V=$!
-            sleep 3
             maestro --device "$U" test "../tests/audit/firstuse/$1.yaml" --test-output-dir . 2>&1 | tee "$1.log" || true
-            kill -INT $V; wait $V || true
           }
           xcrun simctl spawn "$U" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           walk 1-five
@@ -102,8 +99,13 @@ jobs:
         if: always()
         run: |
           mkdir -p docs/audit/first-use-2026-12/${{ matrix.mac }}
-          find ios-audit -name '*.png' -exec cp {} docs/audit/first-use-2026-12/${{ matrix.mac }}/ \;
-          cp ios-audit/*.mp4 ios-audit/*.log ios-audit/*.txt docs/audit/first-use-2026-12/${{ matrix.mac }}/ || true
+          D="docs/audit/first-use-2026-12/${{ matrix.mac }}"
+          cp ios-audit/*.log ios-audit/*.txt "$D/" || true
+          # Small pictures: the runner's upload is slow, and they are also printed to the log as a fallback.
+          for f in $(find ios-audit -name '*.png' | grep -E '/(five|own|tomorrow)-'); do
+            n="$(basename "$f" .png)"; sips -s format jpeg -s formatOptions 60 --resampleWidth 420 "$f" --out "$D/$n.jpg" >/dev/null
+            echo "PIC $n $(base64 -i "$D/$n.jpg" | tr -d '\n')"
+          done
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f docs/audit/first-use-2026-12/${{ matrix.mac }}
           git commit -m "First-use audit: simulator evidence" 

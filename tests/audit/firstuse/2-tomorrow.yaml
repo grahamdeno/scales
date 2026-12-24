@@ -9,3 +9,6 @@ name: Tomorrow
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: tomorrow-1-open
+# A thought is on screen again: the stage's own VoiceOver action exists only when there is one.
+- assertNotVisible: ".*all for today.*"
+- assertVisible: ".*Edit this thought.*"

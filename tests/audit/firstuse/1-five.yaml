@@ -25,3 +25,4 @@ name: Start with five, to the end screen
       - waitForAnimationToEnd
 - takeScreenshot: five-2-end
 - assertVisible: ".*all for today.*"
+- assertVisible: ".*Next one back.*"
