@@ -1,9 +1,8 @@
-Thanks for trying Scales. This build (2.33.1) asks three things of you:
+This build (2.39.2) fixes two things found in the first-use audit. Please check:
 
-1. Larger Text: in iPhone Settings, Display & Brightness, Text Size, make the text large. Scales should follow it, with nothing cut off.
-2. Write a thought and tap Keep. Then swipe Scales away in the app switcher and open it again. The thought should still be there.
-3. On a fresh start, tapping the question "What's on your mind?" should put the cursor in the box.
+1. Swipe up through a few thoughts, then pull one down. The next thought should appear once and stay still, with no flash.
+2. Swipe until the day ends. The screen should say "Next one back tomorrow." Open Scales tomorrow: thoughts should be there.
+3. Settings, How Scales works: read "When a thought comes back." and say if anything is unclear.
+4. Add a set. The message should say you'll start meeting its lines today.
 
-Then use it as usual: skip some thoughts, sit with others, put one away, try Argue with it (needs Apple Intelligence).
-
-Tell me anything that felt confusing or broken: use Send Beta Feedback in TestFlight (take a screenshot first) or write support@tangomike.app.
+Then use it as usual. Tell me anything that felt confusing or broken: use Send Beta Feedback in TestFlight (take a screenshot first) or write support@tangomike.app.

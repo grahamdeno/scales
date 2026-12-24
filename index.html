@@ -101,18 +101,17 @@ a { color: inherit; text-decoration: none; }
 /* The next thought waits underneath, slightly small, and rises as the current one leaves. */
 #peek { position: absolute; left: var(--pad); right: var(--pad); top: 0; bottom: 24px; display: flex; flex-direction: column; justify-content: center; pointer-events: none; opacity: 0; transform: scale(.96); z-index: 0; }
 #peek[hidden] { display: none; }
-#peek p { white-space: pre-line; margin: 0; font-size: calc(32px * var(--tw)); line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; overflow-wrap: anywhere; text-wrap: pretty; color: var(--ground-ink); }
-#peek p.long { font-size: calc(24px * var(--tw)); line-height: 1.25; }
-#peek p.vlong { font-size: calc(19px * var(--tw)); line-height: 1.35; }
+/* 2.39.2: it is laid out by the same rules as the real thought (words, who said it, note, line), so when the real one
+   takes its place nothing moves and nothing fades twice. */
 /* Line breaks you typed show as typed (2.5.0); runs of spaces and tabs read as one space. */
-#words { white-space: pre-line; margin: 0; font-size: calc(32px * var(--tw)); line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; transition: font-weight 1.2s ease; overflow-wrap: anywhere; text-wrap: pretty; }
-#words.long { font-size: calc(24px * var(--tw)); line-height: 1.25; }
-#words.vlong { font-size: calc(19px * var(--tw)); line-height: 1.35; }
+#words, #peekWords { white-space: pre-line; margin: 0; font-size: calc(32px * var(--tw)); line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; transition: font-weight 1.2s ease; overflow-wrap: anywhere; text-wrap: pretty; }
+#words.long, #peekWords.long { font-size: calc(24px * var(--tw)); line-height: 1.25; }
+#words.vlong, #peekWords.vlong { font-size: calc(19px * var(--tw)); line-height: 1.35; }
 /* Who said it (2.3.0): under the thought, quiet, like the note. */
-#by { margin: 12px 0 0; font-size: calc(15px * var(--ts)); font-weight: 500; color: var(--ground-muted); overflow-wrap: anywhere; }
-#note { margin: 18px 0 0; font-size: calc(16px * var(--ts)); line-height: 1.45; color: var(--ground-muted); white-space: pre-wrap; }
+#by, #peekBy { margin: 12px 0 0; font-size: calc(15px * var(--ts)); font-weight: 500; color: var(--ground-muted); overflow-wrap: anywhere; }
+#note, #peekNote { margin: 18px 0 0; font-size: calc(16px * var(--ts)); line-height: 1.45; color: var(--ground-muted); white-space: pre-wrap; }
 /* 2.14.0: shown only when the thought is being avoided or has sat untouched; small and faded so it never competes. */
-#nudge { margin: 18px 0 0; font-size: calc(13px * var(--ts)); line-height: 1.4; color: var(--ground-muted); }
+#nudge, #peekNudge { margin: 18px 0 0; font-size: calc(13px * var(--ts)); line-height: 1.4; color: var(--ground-muted); }
 .hint { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font-size: calc(15px * var(--ts)); font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .12s; }
 #hintUp { top: calc(var(--top) + 76px); }
 #hintDown { bottom: calc(var(--strip) + 68px); }
@@ -664,7 +663,7 @@ textarea::placeholder { color: var(--plum-faint); }
   <div id="ten" hidden role="dialog" aria-label="Two of your thoughts that pull against each other"></div>
   <p class="hint" id="hintUp" aria-hidden="true">Next</p>
   <div id="stage">
-    <div id="peek" hidden aria-hidden="true"><p id="peekWords"></p></div>
+    <div id="peek" hidden aria-hidden="true"><p id="peekWords"></p><p id="peekBy" hidden></p><p id="peekNote" hidden></p><p id="peekNudge" hidden></p></div>
     <div id="carry">
       <p id="words"></p>
       <p id="by" hidden></p>
@@ -1290,6 +1289,15 @@ textarea::placeholder { color: var(--plum-faint); }
   }
   // 2.37.0: the count, and the name VoiceOver reads for it ("Your thoughts, 5. Open the list.").
   function stripCount() { var n = C.list(store).length; $("stripN").textContent = n; $("stripOpen").setAttribute("aria-label", "Your thoughts, " + n + ". Open the list."); }
+  // Puts a thought into its four lines: the real one, or the one waiting underneath it (2.39.2).
+  function fillThought(t, words, by, note, nudge) {
+    var w = $(words);
+    w.textContent = shown(t.text); w.className = sizeClass(t.text);
+    w.style.transition = "none"; w.style.fontWeight = C.weight(t); void w.offsetWidth; w.style.transition = "";
+    $(by).hidden = !t.by; $(by).textContent = t.by || "";
+    $(note).hidden = !t.note; $(note).textContent = t.note || "";
+    var line = C.nudgeLine(t, now()); $(nudge).hidden = !line; $(nudge).textContent = line;
+  }
   function renderMeet(arrive) {
     var t = store[ui.cur];
     if (!t || (t.away && ui.review !== ui.cur)) { pick(); t = store[ui.cur]; }
@@ -1319,12 +1327,7 @@ textarea::placeholder { color: var(--plum-faint); }
     if (setOfferWhere) hideOffer();
     noteCard(); maybePulse();
     restHints();
-    var w = $("words");
-    w.textContent = shown(t.text); w.className = sizeClass(t.text);
-    w.style.transition = "none"; w.style.fontWeight = C.weight(t); void w.offsetWidth; w.style.transition = "";
-    $("by").hidden = !t.by; $("by").textContent = t.by || "";
-    $("note").hidden = !t.note; $("note").textContent = t.note || "";
-    var nudge = C.nudgeLine(t, now()); $("nudge").hidden = !nudge; $("nudge").textContent = nudge;
+    fillThought(t, "words", "by", "note", "nudge");
     $("carry").classList.remove("arrive"); if (arrive) { void $("carry").offsetWidth; $("carry").classList.add("arrive"); }
     clockOn();
     if (!ui.nudged) setTimeout(function () {
@@ -1399,16 +1402,19 @@ textarea::placeholder { color: var(--plum-faint); }
   stage.addEventListener("pointerup", release);
   stage.addEventListener("pointercancel", release);
 
+  // The thought waiting underneath, once it has risen into place. The real one then takes over with no second fade.
+  var peeked = null;
   function hidePeek() {
-    var p = $("peek"); if (!p) return;
+    var p = $("peek"); peeked = null; if (!p) return;
     p.hidden = true; p.style.transition = "none"; p.style.opacity = 0; p.style.transform = "scale(.96)";
   }
   function showPeek(notId) {
-    var p = $("peek"), w = $("peekWords"); if (!p || !w) return;
+    var p = $("peek"); if (!p) return;
     var r = C.nextCard(store, lsGet(KEY_LOG, []), now(), notId, more());
     if (!r.card) { hidePeek(); return; }
-    w.textContent = shown(r.card.text); w.className = sizeClass(r.card.text);
-    p.hidden = false; p.style.transition = "none"; p.style.opacity = 0; p.style.transform = "scale(.96)";
+    p.hidden = false; peeked = r.card.id;
+    fillThought(r.card, "peekWords", "peekBy", "peekNote", "peekNudge");
+    p.style.transition = "none"; p.style.opacity = 0; p.style.transform = "scale(.96)";
     void p.offsetWidth;
     if (reduceMotion()) { p.style.opacity = 1; p.style.transform = "none"; return; }
     p.style.transition = "transform .28s cubic-bezier(.22,1,.36,1), opacity .28s ease-out";
@@ -1434,7 +1440,7 @@ textarea::placeholder { color: var(--plum-faint); }
     dropWaitingToast();
     var snap = snapshot(), id = ui.cur; endVisit("next"); learned("up");
     undoPoint = snap;
-    fly(-1, function () { pick(id); renderMeet(true); toast("Moved on"); }, id);
+    fly(-1, function () { pick(id); renderMeet(!peeked || peeked !== ui.cur); toast("Moved on"); }, id);
   }
   function goAway() {
     if (!store[ui.cur]) return;
@@ -1447,7 +1453,7 @@ textarea::placeholder { color: var(--plum-faint); }
     undoPoint = snap;
     // 2.37.0: a set line not yet kept no longer gets Delete beside Undo (a mis-tap lost it for good); it can be deleted
     // from Put away instead, where Delete asks twice and can be undone.
-    fly(1, function () { pick(id); renderMeet(true); whyId = trial ? null : id; toast("Put away"); whyId = null; }, id);
+    fly(1, function () { pick(id); renderMeet(!peeked || peeked !== ui.cur); whyId = trial ? null : id; toast("Put away"); whyId = null; }, id);
   }
   $("srNext").onclick = goNext; $("srAway").onclick = goAway; $("srEdit").onclick = function () { openEdit(); };
 
