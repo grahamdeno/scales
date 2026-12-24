@@ -1,0 +1,30 @@
+appId: com.grahamdeno.scales
+name: A - First launch, write own thought, restart
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What's on your mind?"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: a01-first-launch
+- tapOn: "What's on your mind\\?"
+- inputText: "Slow down before answering"
+- takeScreenshot: a02-typed
+- tapOn: "Keep"
+- takeScreenshot: a03-after-keep
+- assertNotVisible:
+    text: "What's on your mind?"
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: a04-reading-screen
+- stopApp
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 20000
+- takeScreenshot: a05-after-restart

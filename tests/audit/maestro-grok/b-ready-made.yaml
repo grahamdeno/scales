@@ -1,0 +1,26 @@
+appId: com.grahamdeno.scales
+name: B - First launch, ready-made start
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What's on your mind?"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: b01-first-launch
+- tapOn:
+    text: ".*start with five.*"
+- waitForAnimationToEnd
+- takeScreenshot: b02-after-first-tap
+- runFlow:
+    when:
+      visible: "What's on your mind?"
+    commands:
+      - tapOn:
+          text: ".*start with five.*"
+      - waitForAnimationToEnd
+      - takeScreenshot: b03-after-second-tap
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
+- takeScreenshot: b04-reading-screen

@@ -1,0 +1,67 @@
+appId: com.grahamdeno.scales
+name: C - Main loop until nothing more to show (filmed)
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What's on your mind?"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    text: ".*start with five.*"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "What's on your mind?"
+    commands:
+      - tapOn:
+          text: ".*start with five.*"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: c00-card-1
+- swipe:
+    start: 50%, 55%
+    end: 50%, 22%
+    duration: 350
+- waitForAnimationToEnd
+- takeScreenshot: c01-after-swipe-1
+- swipe:
+    start: 50%, 55%
+    end: 50%, 22%
+    duration: 350
+- waitForAnimationToEnd
+- takeScreenshot: c02-after-swipe-2
+- swipe:
+    start: 50%, 55%
+    end: 50%, 22%
+    duration: 350
+- waitForAnimationToEnd
+- takeScreenshot: c03-after-swipe-3
+- swipe:
+    start: 50%, 55%
+    end: 50%, 22%
+    duration: 350
+- waitForAnimationToEnd
+- takeScreenshot: c04-after-swipe-4
+- swipe:
+    start: 50%, 55%
+    end: 50%, 22%
+    duration: 350
+- waitForAnimationToEnd
+- takeScreenshot: c05-end-of-day
+- runFlow:
+    when:
+      visible: "Keep going"
+    commands:
+      - tapOn: "Keep going"
+      - waitForAnimationToEnd
+      - takeScreenshot: c06-after-keep-going
+      - swipe:
+          start: 50%, 55%
+          end: 50%, 22%
+          duration: 350
+      - waitForAnimationToEnd
+      - takeScreenshot: c07-after-more

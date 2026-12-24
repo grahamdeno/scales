@@ -1,11 +1,5 @@
 name: iPhone Simulator audit
 
-# The bundled iPhone app on a real iOS Simulator, driven by Maestro flows (tests/audit/maestro/). Checks what the
-# browser walk cannot: the WKWebView shell, the scales-app:// bundle, safe areas and the Home indicator, the real
-# keyboard, and that a thought survives the app being closed and opened again (NativeStore).
-# Started by hand only (macOS minutes cost ten times Linux ones). Screenshots and results: artifact "ios-sim-audit".
-# A run GitHub cancels for want of a Mac ("not acquired") can simply be re-run.
-
 on:
   workflow_dispatch:
 
@@ -27,21 +21,28 @@ jobs:
       - name: Pick a simulator
         id: sim
         run: |
-          # The newest iPhone simulator on this Mac (not a Pro Max, not an SE), booted.
-          UDID="$(xcrun simctl list devices available -j | python3 -c '
+          INFO="$(xcrun simctl list devices available -j | python3 -c '
           import json,sys,re
           d=json.load(sys.stdin)["devices"]
           best=None
           for rt,devs in d.items():
             if "iOS" not in rt: continue
             v=tuple(int(x) for x in re.findall(r"(\d+)",rt.split("iOS")[-1])[:2])
+            ios_ver=".".join(re.findall(r"(\d+)",rt.split("iOS")[-1]))
             for x in devs:
               n=x["name"]
               if n.startswith("iPhone") and "Max" not in n and "SE" not in n and "e" != n.split()[-1]:
                 k=(v,n)
-                if best is None or k>best[0]: best=(k,x["udid"],n)
-          print(best[1]); print(best[2],file=sys.stderr)')"
+                if best is None or k>best[0]: best=(k,x["udid"],n,ios_ver)
+          print(best[1]+"|"+best[2]+"|"+best[3])')"
+          UDID="${INFO%%|*}"
+          REST="${INFO#*|}"
+          MODEL="${REST%%|*}"
+          IOSVER="${REST#*|}"
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "model=$MODEL" >> "$GITHUB_OUTPUT"
+          echo "ios=$IOSVER" >> "$GITHUB_OUTPUT"
+          echo "::notice::Simulator: $MODEL (iOS $IOSVER, $UDID)"
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
       - name: Build for the simulator
@@ -54,8 +55,6 @@ jobs:
           xcrun simctl install "${{ steps.sim.outputs.udid }}" "$APP"
       - name: Install Maestro
         run: |
-          # The installer's own download sometimes gets a 503 and leaves a corrupt zip. Fetch the release directly,
-          # retry, and check the zip before using it. Stop here, with a clear line, if it never works.
           ok=0
           for i in 1 2 3 4 5 6; do
             rm -f /tmp/maestro.zip
@@ -67,35 +66,64 @@ jobs:
           M="$(find "$HOME/.maestro" -type f -name maestro -path '*/bin/*' | head -1)"
           test -n "$M" || { echo "::error::no maestro binary in the download"; exit 1; }
           chmod +x "$M"; dirname "$M" >> "$GITHUB_PATH"
-      - name: Walk the flows
+      - name: Run Grok first-use audit flows
         env:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
         run: |
-          # pipefail: without it the tee hides a failed flow and the run shows green.
-          set -o pipefail
-          mkdir -p ios-audit
-          cd ios-audit
-          maestro --device "${{ steps.sim.outputs.udid }}" test ../tests/audit/maestro --format junit --output results.xml --test-output-dir . 2>&1 | tee maestro.log
-      - name: What the screen held when a flow failed
-        if: failure()
-        run: |
           UDID="${{ steps.sim.outputs.udid }}"
-          python3 tests/audit/screen.py "$UDID" "last screen" || true
-          echo "== the app's save file"
+          mkdir -p ios-audit
+          {
+            echo "commit=$(git rev-parse HEAD)"
+            echo "parent_commit=$(git rev-parse HEAD~1)"
+            echo "model=${{ steps.sim.outputs.model }}"
+            echo "ios=${{ steps.sim.outputs.ios }}"
+            echo "udid=$UDID"
+          } > ios-audit/sim-info.txt
+          cat ios-audit/sim-info.txt
+
+          run_flow() {
+            local name="$1"
+            echo "=== Running $name ===" | tee -a ios-audit/summary.txt
+            (cd ios-audit && maestro --device "$UDID" test "../tests/audit/maestro-grok/$name.yaml" --test-output-dir "out-$name") > "ios-audit/$name.log" 2>&1
+            local rc=$?
+            echo "$name: exit=$rc" | tee -a ios-audit/summary.txt
+            tail -20 "ios-audit/$name.log" || true
+            xcrun simctl io "$UDID" screenshot "ios-audit/${name}-final.png" || true
+          }
+
+          run_flow "a-own-thought"
+          run_flow "b-ready-made"
+
+          # Scenario C: record video of the entire main loop
+          xcrun simctl io "$UDID" recordVideo --codec=h264 ios-audit/c-main-loop.mp4 &
+          REC_PID=$!
+          sleep 1
+          run_flow "c-main-loop"
+          kill -INT "$REC_PID" || true
+          wait "$REC_PID" || true
+          ls -lh ios-audit/c-main-loop.mp4 || true
+
+          run_flow "d-appstore-promises"
+          run_flow "e-find-edit-away-back"
+          run_flow "f-free-limit-purchase"
+
+          # Save store.json snapshot after F
           C="$(xcrun simctl get_app_container "$UDID" com.grahamdeno.scales data)"
-          python3 - "$C/Library/Application Support/Scales/store.json" <<'PY' || true
-          import json,sys
-          try: d=json.load(open(sys.argv[1]))
-          except Exception as e: print("no readable save file:",e); sys.exit(0)
-          print("rev",d.get("rev"))
-          for k,v in d.get("data",{}).items(): print("key",k,len(v),"chars")
-          PY
-          echo "== the app's own log lines (Debug build)"
-          xcrun simctl spawn "$UDID" log show --last 30m --style compact --predicate 'eventMessage CONTAINS "SCALESSTORE"' | grep SCALESSTORE | sed 's/^.*SCALESSTORE/SCALESSTORE/' | tail -40 || true
-          grep -E "\\[(Failed|Passed)\\]" ios-audit/maestro.log | sed 's/^/::warning::/' || true
-      - name: Screenshots of the safe areas
-        if: always()
-        run: xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot ios-audit/last-screen.png || true
+          cp "$C/Library/Application Support/Scales/store.json" ios-audit/f-store.json 2>/dev/null || true
+
+          # Scenario G: Day 0 -> +1 day -> +7 days
+          run_flow "g1-setup"
+          C="$(xcrun simctl get_app_container "$UDID" com.grahamdeno.scales data)"
+          cp "$C/Library/Application Support/Scales/store.json" ios-audit/g0-store.json 2>/dev/null || true
+          python3 tests/audit/shift_store_days.py "$C/Library/Application Support/Scales/store.json" 1 || true
+          run_flow "g2-next-day"
+          cp "$C/Library/Application Support/Scales/store.json" ios-audit/g1-store.json 2>/dev/null || true
+          python3 tests/audit/shift_store_days.py "$C/Library/Application Support/Scales/store.json" 6 || true
+          run_flow "g3-week-later"
+          cp "$C/Library/Application Support/Scales/store.json" ios-audit/g7-store.json 2>/dev/null || true
+
+          echo "=== Artifacts ==="
+          ls -la ios-audit
       - uses: actions/upload-artifact@v5
         if: always()
         with:

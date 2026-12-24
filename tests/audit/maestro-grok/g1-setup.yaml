@@ -1,0 +1,47 @@
+appId: com.grahamdeno.scales
+name: G1 - Day 0 setup for next-day and week-later return
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What's on your mind?"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    text: ".*start with five.*"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "What's on your mind?"
+    commands:
+      - tapOn:
+          text: ".*start with five.*"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
+- swipe:
+    start: 50%, 55%
+    end: 50%, 22%
+    duration: 350
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 55%
+    end: 50%, 22%
+    duration: 350
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 55%
+    end: 50%, 22%
+    duration: 350
+- waitForAnimationToEnd
+- tapOn: "+ New"
+- waitForAnimationToEnd
+- inputText: "Tomorrow check"
+- tapOn: "Keep"
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: g00-day0-end
+- stopApp

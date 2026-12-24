@@ -1,0 +1,39 @@
+appId: com.grahamdeno.scales
+name: F - Free limit and Scales Full purchase screen
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What's on your mind?"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    text: ".*start with five.*"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "What's on your mind?"
+    commands:
+      - tapOn:
+          text: ".*start with five.*"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
+- tapOn:
+    point: 50%, 42%
+- extendedWaitUntil:
+    visible: "Done"
+    timeout: 5000
+- takeScreenshot: f01-edit-ai-check
+- tapOn: "Cancel"
+- waitForAnimationToEnd
+- tapOn: "Your thoughts.*Open the list."
+- waitForAnimationToEnd
+- takeScreenshot: f02-library-ai-check
+- tapOn: "Settings"
+- waitForAnimationToEnd
+- takeScreenshot: f03-settings-full-row
+- tapOn: ".*Scales Full.*"
+- waitForAnimationToEnd
+- takeScreenshot: f04-scales-full-page

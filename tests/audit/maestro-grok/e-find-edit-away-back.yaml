@@ -1,0 +1,75 @@
+appId: com.grahamdeno.scales
+name: E - Find, edit, put away, bring back a thought
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What's on your mind?"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn: "What's on your mind\\?"
+- inputText: "Breathe"
+- tapOn: "Keep"
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: e00-first-thought
+- tapOn: "+ New"
+- waitForAnimationToEnd
+- inputText: "Listen"
+- tapOn: "Keep"
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 8000
+- waitForAnimationToEnd
+- tapOn: "Your thoughts.*Open the list."
+- waitForAnimationToEnd
+- tapOn: "Search your thoughts"
+- inputText: "Breathe"
+- takeScreenshot: e01-search-found
+- tapOn: ".*Breathe.*"
+- waitForAnimationToEnd
+- takeScreenshot: e02-opened-from-search
+- tapOn:
+    point: 50%, 42%
+- extendedWaitUntil:
+    visible: "Done"
+    timeout: 5000
+- takeScreenshot: e03-edit-open
+- tapOn: "Add a note"
+- inputText: "Pause first"
+- takeScreenshot: e04-note-added
+- tapOn: "Done"
+- waitForAnimationToEnd
+- takeScreenshot: e05-after-edit-done
+- swipe:
+    start: 50%, 40%
+    end: 50%, 78%
+    duration: 400
+- waitForAnimationToEnd
+- takeScreenshot: e06-put-away-toast
+- runFlow:
+    when:
+      visible: "Say why"
+    commands:
+      - tapOn: "Say why"
+      - waitForAnimationToEnd
+      - takeScreenshot: e07-say-why-screen
+      - tapOn: "Why you're putting it away"
+      - inputText: "Outgrown"
+      - tapOn: "Save reason"
+      - waitForAnimationToEnd
+      - takeScreenshot: e08-after-say-why
+- tapOn: "Your thoughts.*Open the list."
+- waitForAnimationToEnd
+- tapOn: "Put away"
+- waitForAnimationToEnd
+- takeScreenshot: e09-put-away-tab
+- runFlow:
+    when:
+      visible: "Bring back"
+    commands:
+      - tapOn: "Bring back"
+      - waitForAnimationToEnd
+      - takeScreenshot: e10-brought-back

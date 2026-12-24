@@ -1,0 +1,81 @@
+appId: com.grahamdeno.scales
+name: D - Finding everything the App Store description promises
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What's on your mind?"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    text: ".*start with five.*"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "What's on your mind?"
+    commands:
+      - tapOn:
+          text: ".*start with five.*"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Your thoughts.*Open the list."
+    timeout: 8000
+- tapOn: "Your thoughts.*Open the list."
+- waitForAnimationToEnd
+- takeScreenshot: d01-library
+- runFlow:
+    when:
+      visible: ".*Insight.*"
+    commands:
+      - tapOn: ".*Insight.*"
+      - waitForAnimationToEnd
+      - takeScreenshot: d02-insights
+      - tapOn: ".*Your thoughts.*"
+      - waitForAnimationToEnd
+- tapOn: "Settings"
+- waitForAnimationToEnd
+- takeScreenshot: d03-settings-top
+- tapOn: ".*App icon.*"
+- waitForAnimationToEnd
+- takeScreenshot: d04-app-icon
+- tapOn: ".*Settings.*"
+- waitForAnimationToEnd
+- tapOn: ".*Scales Full.*"
+- waitForAnimationToEnd
+- takeScreenshot: d05-scales-full
+- tapOn: ".*Back.*"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Sets.*"
+    direction: DOWN
+- tapOn: ".*Sets.*"
+- waitForAnimationToEnd
+- takeScreenshot: d06-sets
+- tapOn: ".*The Stoics.*"
+- waitForAnimationToEnd
+- takeScreenshot: d07-after-add-stoics
+- tapOn: ".*Back.*"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Import thoughts.*"
+    direction: DOWN
+- tapOn: ".*Import thoughts.*"
+- waitForAnimationToEnd
+- takeScreenshot: d08-import
+- tapOn: "Paste here"
+- inputText: "First imported line"
+- takeScreenshot: d09-import-typed
+- tapOn: ".*Back.*"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Backups.*"
+    direction: DOWN
+- tapOn: ".*Backups.*"
+- waitForAnimationToEnd
+- takeScreenshot: d10-backups
+- tapOn: ".*Settings.*"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Version.*"
+    direction: DOWN
+- takeScreenshot: d11-settings-bottom
