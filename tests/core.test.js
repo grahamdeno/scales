@@ -107,6 +107,28 @@ test("dueToday: most skipped first, then oldest due; ignores put away and not ye
   assert.equal(N.putAway(store).length, 1);
 });
 
+test("nextBack: the end screen names the day tomorrow's pile really brings something back (2.39.2)", () => {
+  // One thought, and a few, swiped past quickly on five days running: due in 5 days, but back the next day every time.
+  for (const n of [1, 5]) {
+    const store = {}, log = [];
+    for (let i = 0; i < n; i++) { const t = N.make("thought " + i, at(2026, 10, 28)); store[t.id] = t; }
+    for (let d = 29; d <= 33; d++) {
+      const now = new Date(2026, 9, d, 9);
+      let c, met = 0;
+      while ((c = N.nextCard(store, log, now)).card) {
+        N.recordVisit(c.card, 3000, false, false, now);
+        N.logVisit(log, { id: c.card.id, at: now.toISOString(), pile: c.pile, kind: "skipped" });
+        met++;
+      }
+      assert.equal(met, n, "every thought is met on day " + d);
+      assert.ok(N.nextDue(store) > N.addDays(N.dayKey(now), 1), "the due date is later than tomorrow");
+      assert.equal(N.whenLabel(N.nextBack(store, log, now), now), "Tomorrow");
+    }
+  }
+  assert.equal(N.nextBack({}, [], at(2026, 10, 29)), null);
+  assert.equal(N.nextBack({ a: Object.assign(N.make("a", at(2026, 10, 28)), { away: "2026-10-28T00:00:00Z" }) }, [], at(2026, 10, 29)), null, "all put away: nothing comes back");
+});
+
 test("whenLabel", () => {
   const now = at(2026, 10, 29);
   assert.equal(N.whenLabel(null, now), "Today");

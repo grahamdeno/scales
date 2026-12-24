@@ -44,11 +44,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.screenshot({ path: path.join(shots, "onb-2-offer.png") });
   await page.$eval("#srNext", (e) => e.click()); await wait(900);
   ok(await page.isVisible("#empty") && await page.isVisible("#setOffer") && (await page.locator("#setOfferSets [data-offer]").count()) === 2, "on the end screen after the first swipe: two sets are offered");
+  ok((await page.textContent("#emptySub")) === "Next one back tomorrow.", "the end screen names the real return day (2.39.2): " + (await page.textContent("#emptySub")));
   ok(!(await page.locator("#carry").isVisible()) || !(await page.isVisible("#setOffer")), "the set offer never covers a live thought");
   await page.click('#setOfferSets [data-offer="stoics"]'); await wait(700);
   const n = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("scales.next.thoughts.v1"))).filter((k) => k.indexOf("s-") === 0).length);
   ok(!(await page.isVisible("#setOffer")) && n >= 10, "taking a set adds its lines and the offer goes (" + n + ")");
-  ok(/The Stoics: \d+ lines added/.test(await page.textContent("#toastMsg")), "and says what was added");
+  ok(/The Stoics: \d+ lines added\. You'll start meeting them today\./.test(await page.textContent("#toastMsg")), "and says what was added");
 
   // The tap-to-edit hint after the third card: a quiet line, never a scrim
   for (let i = 0; i < 6; i++) {

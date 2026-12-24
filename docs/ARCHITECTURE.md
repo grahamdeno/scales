@@ -49,7 +49,7 @@ iPhone app (ios/App, Swift)                      Browser (scales.tangomike.app/a
 | A visit 30 s or more (`THOUGHT_MIN_MS`) | thought about | Time spent is the signal; no buttons to grade |
 | 20 to 30 s, or idle over 5 min (`IDLE_MS`) | seen | Phone set down counts for little |
 | Editing or a note | worked on | Whatever the time |
-| Comes back after a skip | 5 days (`SKIP_GAP`), even through Keep going | "Back in five days" stays true |
+| Comes back after a skip | Due in 5 days (`SKIP_GAP`). Shown sooner only when nothing else is left that day, so 30 thoughts or fewer all return daily | Graham chose daily return for small collections, 24 December 2026; the end screen reads `nextBack` |
 | Comes back after seen / thought / worked | 2 days / 2+2n up to 21 / 4+3n up to 30 | Absorbed thoughts fade, never leave |
 | Thinking or working on it | takes off one skip | Avoidance can be worked off |
 | Type weight (`weight`) | 600 + 50 per skip, to 800 | Avoidance shows in the words |

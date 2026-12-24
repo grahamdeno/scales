@@ -966,8 +966,10 @@ textarea::placeholder { color: var(--plum-faint); }
     <p><strong>Tap</strong> to edit it or add a note.<br>Undo lasts five seconds after any move.</p>
     <p><strong>Write a new one:</strong> tap + New at the bottom right.</p>
     <p><strong>Say why</strong> you put a thought away right after, or later from Put away. Found a sharper question? Save and write the next one.</p>
-    <h2>How long you stay decides when it comes back.</h2>
-    <p><strong>20 seconds or less:</strong> back in five days, a little bolder.<br><strong>30 seconds or more:</strong> it rests longer each time.<br><strong>An edit or a note:</strong> it rests longest.</p>
+    <h2>When a thought comes back.</h2>
+    <p>Each day has room for 30. With 30 thoughts or fewer, all of them come back every day. With more, how long you stay decides which are due first.</p>
+    <p><strong>20 seconds or less:</strong> due in five days, a little bolder.<br><strong>30 seconds or more:</strong> it rests longer each time.<br><strong>An edit or a note:</strong> it rests longest.</p>
+    <p>When a day has room left, others come back sooner.</p>
     <p>Each day leads with the ones you've gone longest without seeing, so all of them come round. Nothing leaves unless you put it away.</p>
     <p id="helpFull" hidden></p>
     <button class="srow" type="button" id="tipsAgain"><span>Show the tips again</span><span class="v" id="tipsAgainV"></span></button>
@@ -1000,8 +1002,8 @@ textarea::placeholder { color: var(--plum-faint); }
 <p class="sr" id="tipSay" aria-live="polite"></p>
 <div id="saveFail" role="alert" hidden><p id="saveFailMsg"></p><div class="sfa"><button type="button" id="saveFailGo">Back up now</button><button type="button" id="saveFailOk">Dismiss</button></div></div>
 
-<script src="core.js?v=2.39.1"></script>
-<script src="sets.js?v=2.39.1"></script>
+<script src="core.js?v=2.39.2"></script>
+<script src="sets.js?v=2.39.2"></script>
 <script>
 (function () {
   "use strict";
@@ -1298,7 +1300,7 @@ textarea::placeholder { color: var(--plum-faint); }
     $("hintUp").style.opacity = 0; $("hintDown").style.opacity = 0;
     if (!t) {
       $("carry").hidden = true; $("srActs").hidden = true; $("empty").hidden = false;
-      var nd = C.nextDue(store), probe = C.nextCard(store, lsGet(KEY_LOG, []), now(), null, true);
+      var nd = C.nextBack(store, lsGet(KEY_LOG, []), now()), probe = C.nextCard(store, lsGet(KEY_LOG, []), now(), null, true);
       var atLimit = ui.why === "limit" && !more();
       if (sess && sess.closing !== (ui.why || "none")) { sess.closing = ui.why || "none"; track("closing", { why: ui.why || "none", shown: C.todayLog(lsGet(KEY_LOG, []), now()).length }); }
       $("emptyHead").textContent = atLimit ? "That's " + C.DAY_SIZE + " for today." : "That's all for today.";
@@ -1578,7 +1580,7 @@ textarea::placeholder { color: var(--plum-faint); }
     if (!lsSet(KEY, store)) { store = lsGet(KEY, store); hideOffer(); done("There isn't room on this phone to add that set."); return; }
     lsSet(KEY_GONE, r.gone); ui.setTaken = true; saveUi(); buzz("keep"); track("offer_take", { set: s.id, added: r.added });
     stripCount(); var was = setOfferWhere; hideOffer();
-    done(s.name + ": " + r.added + " lines added. Two arrive each day, starting today.", 4000);
+    done(s.name + ": " + r.added + " lines added. You'll start meeting them today.", 4000);
     if (was === "end") { pick(); renderMeet(true); }
   });
   // 2.30.1: Help, Show the tips again: every hint and the set offer can show once more.
@@ -2360,7 +2362,7 @@ window.scalesSaved = function (r) {
       var r = C.addSet(store, s, now(), lsGet(KEY_GONE, []));
       if (!lsSet(KEY, store)) { store = lsGet(KEY, store); setsMsg("There isn't room on this phone to add that set.", false); return; }
       lsSet(KEY_GONE, r.gone); setArmed = null; buzz("keep"); needsRender = true;
-      setsMsg(s.name + ": " + r.added + (r.added === 1 ? " line" : " lines") + " added. Two arrive each day, starting today.", true);
+      setsMsg(s.name + ": " + r.added + (r.added === 1 ? " line" : " lines") + " added. You'll start meeting them today.", true);
       stripCount(); renderLib(); renderSets(); return;
     }
     if (setArmed !== s.id) { setArmed = s.id; haptic("tick"); renderSets(); return; }
@@ -3028,7 +3030,7 @@ window.scalesSaved = function (r) {
     buzz("keep"); needsRender = true; stripCount(); renderLib();
     $("impText").value = ""; impItems = []; impOff = {}; $("impList").innerHTML = ""; $("impSplit").hidden = true;
     $("impAdd").disabled = true; $("impAdd").textContent = "Add";
-    $("impMsg").textContent = r.added + (r.added === 1 ? " thought" : " thoughts") + " added." + (r.added > C.IMPORT_PER_DAY ? " Five arrive each day, starting today." : "") + (r.skipped ? " " + r.skipped + " you already had " + (r.skipped === 1 ? "was" : "were") + " left out." : "");
+    $("impMsg").textContent = r.added + (r.added === 1 ? " thought" : " thoughts") + " added." + (r.added > C.IMPORT_PER_DAY ? " You'll start meeting them today." : "") + (r.skipped ? " " + r.skipped + " you already had " + (r.skipped === 1 ? "was" : "were") + " left out." : "");
     $("impMsg").className = "snote ok";
   };
   function openImport(from) { impFrom = from || "settings"; $("impMsg").textContent = ""; $("impMsg").className = "snote"; $("impSplit").hidden = true; openPage("imp", "imp"); }

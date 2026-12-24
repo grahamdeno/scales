@@ -17,6 +17,7 @@ Live at `scales.tangomike.app/app/`, and in the iPhone app (the same page, bundl
   each row is one line in regular weight with its age on the right (Today, 3d, 5w, 4mo), and All is grouped by when
   the thought was added (This week, This month, Earlier), newest first. + New lives here only (it left the reading
   screen in 2.13.0).
+- **2.39.2:** the end-of-day screen names the day a thought really comes back; Help, Support and the App Store text say small collections return daily.
 - **2.39.1 (App Store 1.3, test build):** colors follow the phone's real Light or Dark in the iPhone app; Edit shows only Done while typing; Markdown export lists each thought once.
 - **2.39.0:** Share as a card (Edit, Share: Pistachio, Plum or Stone, square or story, who said
   it shown or hidden; Share or Save image). The keyboard no longer hides the top of a long thought in Edit or the last rows

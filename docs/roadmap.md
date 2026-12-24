@@ -26,6 +26,7 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 24 Dec 2026 | Small collections keep returning every day; the words change to match. | The end screen promised five days, but thoughts came back the next day. Graham chose this over days with nothing to see. |
 | 7 Dec 2026 | 1.3 scope: Argue with it refusals and questions, the keyboard in Edit and the list, Share as a card (as mocked). French and Spanish move to 1.4. Built in one chat at Graham's request, test build go given. | Graham's report and approval, 7 December 2026. |
 | 22 Nov 2026 | 1.2 scope: box breathing, a custom put-away haptic, Share Sheet import. French and Spanish follow in 1.3. | Graham's picks after the 1.1 release. |
 | 22 Nov 2026 | Box breathing grows the words 1.8% (the Gentle size); haptics carry the rhythm. | 3% and 5% were judged distracting. |
