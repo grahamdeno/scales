@@ -91,19 +91,10 @@ jobs:
             xcrun simctl io "$UDID" screenshot "ios-audit/${name}-final.png" || true
           }
 
-          run_flow "a-own-thought"
-          run_flow "b-ready-made"
+          # Follow-up run: a-d already passed in run 51508459423; run e, f and g only.
+          # Never let one failed flow stop the later flows or the artifact upload.
+          set +e
 
-          # Scenario C: record video of the entire main loop
-          xcrun simctl io "$UDID" recordVideo --codec=h264 ios-audit/c-main-loop.mp4 &
-          REC_PID=$!
-          sleep 1
-          run_flow "c-main-loop"
-          kill -INT "$REC_PID" || true
-          wait "$REC_PID" || true
-          ls -lh ios-audit/c-main-loop.mp4 || true
-
-          run_flow "d-appstore-promises"
           run_flow "e-find-edit-away-back"
           run_flow "f-free-limit-purchase"
 

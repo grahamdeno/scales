@@ -15,7 +15,7 @@ name: E - Find, edit, put away, bring back a thought
     timeout: 8000
 - waitForAnimationToEnd
 - takeScreenshot: e00-first-thought
-- tapOn: "+ New"
+- tapOn: "New thought"
 - waitForAnimationToEnd
 - inputText: "Listen"
 - tapOn: "Keep"

@@ -34,6 +34,13 @@ name: F - Free limit and Scales Full purchase screen
 - tapOn: "Settings"
 - waitForAnimationToEnd
 - takeScreenshot: f03-settings-full-row
-- tapOn: ".*Scales Full.*"
+# The Settings section heading is also "Scales Full"; index 1 is the Scales Full row button under it.
+- tapOn:
+    text: "Scales Full.*"
+    index: 1
+- extendedWaitUntil:
+    visible: "Restore purchase"
+    timeout: 5000
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: f04-scales-full-page
