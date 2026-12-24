@@ -1,0 +1,27 @@
+# First-use audit: start with five, swipe until the app has nothing more to show.
+appId: com.grahamdeno.scales
+name: Start with five, to the end screen
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What's on your mind?"
+    timeout: 60000
+- tapOn:
+    text: ".*start with five.*"
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 30000
+- takeScreenshot: five-1-first-card
+- repeat:
+    times: 7
+    while:
+      notVisible: ".*all for today.*"
+    commands:
+      - swipe:
+          start: 50%, 55%
+          end: 50%, 25%
+          duration: 400
+      - waitForAnimationToEnd
+- takeScreenshot: five-2-end
+- assertVisible: ".*all for today.*"

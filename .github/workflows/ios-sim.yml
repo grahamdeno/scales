@@ -14,8 +14,12 @@ permissions:
 
 jobs:
   simulator:
-    runs-on: macos-26-intel
-    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26-intel, macos-26]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - name: Pick Xcode
@@ -84,20 +88,23 @@ jobs:
             maestro --device "$U" test "../tests/audit/firstuse/$1.yaml" --test-output-dir . 2>&1 | tee "$1.log" || true
             kill -INT $V; wait $V || true
           }
-          walk 1-own
+          xcrun simctl spawn "$U" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          walk 1-five
           # A day later. The simulator reads the Mac's clock.
           sudo systemsetup -setusingnetworktime off >/dev/null 2>&1 || true
           xcrun simctl terminate "$U" com.grahamdeno.scales || true
-          sudo date -v+1d; date | tee clock.txt
+          date | tee clock.txt
+          sudo date "$(date -v+1d +%m%d%H%M%Y)"; date | tee -a clock.txt
           walk 2-tomorrow
-          sudo date -v-1d
-          walk 3-five
+          sudo date "$(date -v-1d +%m%d%H%M%Y)"; date | tee -a clock.txt
+          walk 3-own
       - name: Keep the evidence on this branch
         if: always()
         run: |
-          mkdir -p docs/audit/first-use-2026-12
-          find ios-audit -name '*.png' -exec cp {} docs/audit/first-use-2026-12/ \;
-          cp ios-audit/*.mp4 ios-audit/*.log ios-audit/*.txt docs/audit/first-use-2026-12/ || true
+          mkdir -p docs/audit/first-use-2026-12/${{ matrix.mac }}
+          find ios-audit -name '*.png' -exec cp {} docs/audit/first-use-2026-12/${{ matrix.mac }}/ \;
+          cp ios-audit/*.mp4 ios-audit/*.log ios-audit/*.txt docs/audit/first-use-2026-12/${{ matrix.mac }}/ || true
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f docs/audit/first-use-2026-12
-          git commit -m "First-use audit: simulator evidence" && git push origin "HEAD:${{ github.ref_name }}"
+          git add -f docs/audit/first-use-2026-12/${{ matrix.mac }}
+          git commit -m "First-use audit: simulator evidence" 
+          for i in 1 2 3; do git pull --rebase -q origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}" && break; sleep 5; done

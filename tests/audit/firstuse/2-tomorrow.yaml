@@ -6,6 +6,6 @@ name: Tomorrow
     clearState: false
 - extendedWaitUntil:
     visible: ".*Your thoughts.*"
-    timeout: 20000
+    timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: tomorrow-1-open

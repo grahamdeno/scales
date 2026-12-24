@@ -1,0 +1,35 @@
+# First-use audit: a new person writes one thought of their own, then swipes once.
+appId: com.grahamdeno.scales
+name: Own thought, first session
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What's on your mind?"
+    timeout: 60000
+- tapOn: "What's on your mind\\?"
+- waitForAnimationToEnd
+# iOS shows its own typing tip the first time a keyboard opens; it swallows the first letters.
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+      - waitForAnimationToEnd
+- inputText: "Patience"
+- takeScreenshot: own-1-typed
+- tapOn: "Keep"
+- takeScreenshot: own-2-kept
+- extendedWaitUntil:
+    visible: ".*Your thoughts.*"
+    timeout: 30000
+- takeScreenshot: own-3-card
+- swipe:
+    start: 50%, 55%
+    end: 50%, 25%
+    duration: 400
+- waitForAnimationToEnd
+- takeScreenshot: own-4-after-one-swipe
+- tapOn: "Your thoughts.*Open the list."
+- waitForAnimationToEnd
+- takeScreenshot: own-5-list
